@@ -5,6 +5,7 @@ public struct MobilingAppShell: View {
     @State private var activeVendorId: String?
     private let authFeatureBridge: AuthFeatureBridge?
     private let attachmentFeatureBridge: AttachmentFeatureBridge?
+    private let catalogFeatureBridge: CatalogFeatureBridge?
     private let navigationShellGateway: NavigationShellGateway?
     private let vendorProfileGateway: VendorProfileGateway?
     private let vendorSummaryGateway: VendorSummaryGateway?
@@ -12,9 +13,10 @@ public struct MobilingAppShell: View {
     private let vendorPayoutGateway: VendorPayoutGateway?
     private let vendorTransactionGateway: VendorTransactionGateway?
 
-    public init(authFeatureBridge: AuthFeatureBridge? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, navigationShellGateway: NavigationShellGateway? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil) {
+    public init(authFeatureBridge: AuthFeatureBridge? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, navigationShellGateway: NavigationShellGateway? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil) {
         self.authFeatureBridge = authFeatureBridge
         self.attachmentFeatureBridge = attachmentFeatureBridge
+        self.catalogFeatureBridge = catalogFeatureBridge
         self.navigationShellGateway = navigationShellGateway
         self.vendorProfileGateway = vendorProfileGateway
         self.vendorSummaryGateway = vendorSummaryGateway
@@ -30,6 +32,7 @@ public struct MobilingAppShell: View {
                 MobileDashboardShellView(
                     navigationShellGateway: navigationShellGateway,
                     attachmentFeatureBridge: attachmentFeatureBridge,
+                    catalogFeatureBridge: catalogFeatureBridge,
                     vendorId: activeVendorId,
                     vendorProfileGateway: vendorProfileGateway,
                     vendorSummaryGateway: vendorSummaryGateway,

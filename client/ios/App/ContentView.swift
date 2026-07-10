@@ -11,6 +11,10 @@ struct ContentView: View {
                 reader: HttpAttachmentGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                 writer: HttpAttachmentGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
             ),
+            catalogFeatureBridge: CatalogFeatureBridge(
+                browseGateway: HttpCatalogGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
+                detailGateway: HttpCatalogGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
+            ),
             navigationShellGateway: HttpNavigationShellGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
             vendorProfileGateway: HttpVendorProfileGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
             vendorSummaryGateway: HttpVendorSummaryGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),

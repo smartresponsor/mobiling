@@ -60,6 +60,9 @@ public enum MobileRouteResolver {
              .vendorPayout,
              .vendorTransaction,
              .catalog,
+             .catalogBrowse,
+             .catalogSearch,
+             .catalogNode,
              .attachment:
             return true
         default:

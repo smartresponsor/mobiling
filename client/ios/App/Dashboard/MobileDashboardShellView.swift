@@ -14,6 +14,7 @@ public struct MobileDashboardShellView: View {
 
     @State private var selectedRoute: String = "dashboard"
     @State private var vendorContentRoute: String = "vendor"
+    @State private var moreContentRoute: String = "more"
     @State private var accountOpen: Bool = false
     @State private var shell: MobileNavigationShellScreenContract = MobileDashboardShellView.fallbackShell()
 
@@ -67,8 +68,14 @@ public struct MobileDashboardShellView: View {
             .tag("vendor")
 
             NavigationView {
-                if selectedRoute == "catalog" {
+                if moreContentRoute == "catalog" {
                     MobileCatalogView(catalogFeatureBridge: catalogFeatureBridge)
+                        .toolbar { accountToolbar }
+                } else if moreContentRoute == "catalog/browse" || moreContentRoute == "catalog/search" {
+                    MobileCatalogView(catalogFeatureBridge: catalogFeatureBridge, searchText: moreContentRoute == "catalog/search" ? "" : nil)
+                        .toolbar { accountToolbar }
+                } else if moreContentRoute.hasPrefix("catalog/node/") {
+                    MobileCatalogView(catalogFeatureBridge: catalogFeatureBridge, catalogNodeId: String(moreContentRoute.dropFirst("catalog/node/".count)))
                         .toolbar { accountToolbar }
                 } else {
                     content(title: "More", items: shell.moreDrawer)
@@ -192,6 +199,14 @@ public struct MobileDashboardShellView: View {
             vendorContentRoute = "vendor"
         }
 
+        if route.hasPrefix("catalog") {
+            moreContentRoute = route
+            selectedRoute = "more"
+            accountOpen = false
+            return
+        }
+
+        moreContentRoute = "more"
         selectedRoute = route
         accountOpen = false
     }
@@ -235,7 +250,7 @@ public struct MobileDashboardShellView: View {
             moreDrawer: [
                 item("dashboard", "Dashboard", "dashboard", true, "dashboard"),
                 item("vendor", "Vendor", "store", true, "vendor"),
-                item("catalog", "Catalog", "catalog", false, "catalog"),
+                item("catalog", "Catalog", "catalog", true, "catalog"),
                 item("message", "Message", "message", false, "message"),
                 item("attachment", "Attachment", "attachment", true, "attachment"),
             ],

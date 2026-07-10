@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.mobiling.client.attachment.AttachmentFeatureBridge
 import app.mobiling.client.auth.AccessAuthFeatureBridge
+import app.mobiling.client.catalog.CatalogFeatureBridge
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.cart.CartFeatureBridge
 import app.mobiling.client.dashboard.DashboardMobileShell
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 fun MobilingAppShell(
     accessAuthFeatureBridge: AccessAuthFeatureBridge? = null,
     cartFeatureBridge: CartFeatureBridge? = null,
+    catalogFeatureBridge: CatalogFeatureBridge? = null,
     attachmentFeatureBridge: AttachmentFeatureBridge? = null,
     navigationShellGateway: NavigationShellGateway? = null,
     vendorProfileGateway: VendorProfileGateway? = null,
@@ -73,6 +75,7 @@ fun MobilingAppShell(
             AccessScreen.Dashboard -> DashboardMobileShell(
                 navigationShellGateway = navigationShellGateway,
                 cartFeatureBridge = cartFeatureBridge,
+                catalogFeatureBridge = catalogFeatureBridge,
                 attachmentFeatureBridge = attachmentFeatureBridge,
                 vendorId = activeVendorId,
                 vendorProfileGateway = vendorProfileGateway,

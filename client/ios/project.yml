@@ -21,6 +21,7 @@ targets:
       - path: App/Auth
       - path: App/Catalog
       - path: App/Dashboard
+      - path: App/Navigation
       - path: App/Message
       - path: App/Order
       - path: App/Product

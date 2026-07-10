@@ -197,8 +197,11 @@
       "path": "/catalog/search",
       "owner": "Cataloging",
       "routeFile": "src/routes/catalog/mobile.ts",
-      "routeClass": "transport",
-      "responseSchema": "MobileCatalogSearchPayload"
+      "routeClass": "screen",
+      "screen": "catalog.search",
+      "responseSchema": "MobileCatalogSearchPayload",
+      "contractFile": "src/contract/catalog/index.ts",
+      "fixture": "fixture/mobile/catalog/search.success.json"
     },
     {
       "method": "POST",

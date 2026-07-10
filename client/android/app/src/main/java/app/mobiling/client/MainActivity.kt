@@ -10,9 +10,11 @@ import androidx.compose.ui.Modifier
 import app.mobiling.client.access.MobilingAppShell
 import app.mobiling.client.attachment.AttachmentFeatureBridge
 import app.mobiling.client.auth.AccessAuthFeatureBridge
+import app.mobiling.client.catalog.CatalogFeatureBridge
 import app.mobiling.client.cart.CartFeatureBridge
 import app.mobiling.client.data.attachment.AttachmentHttpGateway
 import app.mobiling.client.data.auth.session.AccessHttpAuthSessionGateway
+import app.mobiling.client.data.catalog.CatalogHttpGateway
 import app.mobiling.client.data.cart.CartHttpGateway
 import app.mobiling.client.data.navigation.shell.NavigationHttpShellGateway
 import app.mobiling.client.data.vendor.payout.VendorHttpPayoutGateway
@@ -38,6 +40,11 @@ class MainActivity : ComponentActivity() {
             reader = attachmentGateway,
             writer = attachmentGateway,
         )
+        val catalogGateway = CatalogHttpGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl)
+        val catalogFeatureBridge = CatalogFeatureBridge(
+            browseGateway = catalogGateway,
+            detailGateway = catalogGateway,
+        )
 
         setContent {
             MaterialTheme {
@@ -45,6 +52,7 @@ class MainActivity : ComponentActivity() {
                     MobilingAppShell(
                         accessAuthFeatureBridge = accessAuthFeatureBridge,
                         cartFeatureBridge = cartFeatureBridge,
+                        catalogFeatureBridge = catalogFeatureBridge,
                         attachmentFeatureBridge = attachmentFeatureBridge,
                         navigationShellGateway = NavigationHttpShellGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                         vendorProfileGateway = VendorHttpProfileGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),

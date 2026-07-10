@@ -65,6 +65,9 @@ object MobileRouteResolver {
         MobileRoute.Vendor.Payout,
         MobileRoute.Vendor.Transaction,
         MobileRoute.Catalog.Root,
+        MobileRoute.Catalog.Browse,
+        is MobileRoute.Catalog.Node,
+        is MobileRoute.Catalog.Search,
         MobileRoute.Attachment.Root -> true
         else -> false
     }

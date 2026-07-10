@@ -178,6 +178,8 @@ private fun DashboardContent(
                     "attachment" -> "Attachment"
                     "cart" -> "Cart"
                     "catalog" -> "Catalog"
+                    "catalog/browse" -> "Catalog"
+                    "catalog/search" -> "Catalog Search"
                     "vendor" -> "Vendor"
                     "vendor/profile" -> "My Profile"
                     "vendor/summary" -> "Vendor Summary"
@@ -205,6 +207,12 @@ private fun DashboardContent(
             "catalog" -> item {
                 CatalogMobileScreen(catalogFeatureBridge = catalogFeatureBridge)
             }
+            "catalog/browse" -> item {
+                CatalogMobileScreen(catalogFeatureBridge = catalogFeatureBridge)
+            }
+            "catalog/search" -> item {
+                CatalogMobileScreen(catalogFeatureBridge = catalogFeatureBridge, searchText = "")
+            }
             "vendor" -> item {
                 ShellSection(title = "Vendor", items = shell.vendorContext, onItemClick = { item ->
                     item.route?.let(onRouteSelected)
@@ -230,7 +238,14 @@ private fun DashboardContent(
                     item.route?.let(onRouteSelected)
                 })
             }
-            else -> item {
+            else -> if (selectedRoute.startsWith("catalog/node/")) {
+                item {
+                    CatalogMobileScreen(
+                        catalogFeatureBridge = catalogFeatureBridge,
+                        catalogNodeId = selectedRoute.removePrefix("catalog/node/").takeIf { it.isNotBlank() },
+                    )
+                }
+            } else item {
                 ShellSection(title = "Primary", items = shell.bottomPrimary)
             }
         }
@@ -305,7 +320,7 @@ private fun fallbackShell(): NavigationMobileShellScreenContract = NavigationMob
         item("dashboard", "Dashboard", "dashboard", true, "dashboard"),
         item("cart", "Cart", "cart", true, "cart"),
         item("vendor", "Vendor", "store", true, "vendor"),
-        item("catalog", "Catalog", "catalog", false, "catalog"),
+        item("catalog", "Catalog", "catalog", true, "catalog"),
         item("message", "Message", "message", false, "message"),
         item("attachment", "Attachment", "attachment", true, "attachment"),
     ),
