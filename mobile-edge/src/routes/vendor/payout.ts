@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { mobileAccessErrorPayload } from "../../contract/access/error.js";
-import { mobileVendorPayoutPayload } from "../../contract/vendor/payout.js";
+import { mobileVendorPayoutPayload, mobileVendorPayoutRequestHandoffPayload, mobileVendorPayoutRequestHandoffRequest } from "../../contract/vendor/payout.js";
 import { VendoringApiClient, type VendoringApiErrorPayload } from "../../client/vendoring/vendoringApiClient.js";
 
 const vendoringApiClient = new VendoringApiClient();
@@ -51,6 +51,55 @@ function numberValue(value: unknown): number {
   return 0;
 }
 
+function nullablePayloadString(source: Record<string, unknown>, field: string): string | null | undefined {
+  if (!Object.prototype.hasOwnProperty.call(source, field)) {
+    return undefined;
+  }
+
+  const value = source[field];
+
+  if (null === value) {
+    return null;
+  }
+
+  return stringValue(value);
+}
+
+function nullablePayloadNumber(source: Record<string, unknown>, field: string): number | null | undefined {
+  if (!Object.prototype.hasOwnProperty.call(source, field)) {
+    return undefined;
+  }
+
+  if (null === source[field]) {
+    return null;
+  }
+
+  return numberValue(source[field]);
+}
+
+function normalizePayoutRequest(body: unknown): Record<string, unknown> | null {
+  if (!isRecord(body)) {
+    return null;
+  }
+
+  const payload: Record<string, unknown> = {};
+  const requestedAmount = nullablePayloadNumber(body, "requestedAmount");
+  const currency = nullablePayloadString(body, "currency");
+  const note = nullablePayloadString(body, "note");
+
+  if (undefined !== requestedAmount) {
+    payload.requestedAmount = requestedAmount;
+  }
+  if (undefined !== currency) {
+    payload.currency = currency;
+  }
+  if (undefined !== note) {
+    payload.note = note;
+  }
+
+  return payload;
+}
+
 function normalizeErrorPayload(body: unknown): VendoringApiErrorPayload {
   if (isRecord(body) && "string" === typeof body.code && "string" === typeof body.message) {
     return { code: body.code, message: body.message };
@@ -95,6 +144,39 @@ export default async function route(app: FastifyInstance): Promise<void> {
       availableAmount: numberValue(root.availableAmount),
       pendingAmount: numberValue(root.pendingAmount),
       payoutAccountLabel: stringValue(root.payoutAccountLabel ?? root.accountLabel),
+      payload: root,
+    });
+  });
+
+  app.post("/vendor/payout/:vendorId/request-handoff", { schema: { body: mobileVendorPayoutRequestHandoffRequest, response: { 200: mobileVendorPayoutRequestHandoffPayload, 202: mobileVendorPayoutRequestHandoffPayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    const params = request.params as { vendorId?: string };
+    const vendorId = stringValue(params.vendorId);
+
+    if (null === vendorId) {
+      return reply.code(400).send({ code: "invalid_vendor_id", message: "Vendor payout handoff requires a vendor id." });
+    }
+
+    const handoffRequest = normalizePayoutRequest(request.body);
+
+    if (null === handoffRequest) {
+      return reply.code(422).send({ code: "invalid_payout_request_handoff", message: "Vendor payout handoff requires a JSON object." });
+    }
+
+    const result = await vendoringApiClient.requestPayoutHandoff(vendorId, handoffRequest, forwardedHeaders(request as { headers: Record<string, unknown> }));
+
+    if (result.status < 200 || result.status >= 300) {
+      return reply.code(result.status).send(normalizeErrorPayload(result.body));
+    }
+
+    const root = payoutPayload(result.body);
+
+    return reply.code(result.status === 202 ? 202 : 200).send({
+      vendorId: stringValue(root.vendorId) ?? vendorId,
+      status: stringValue(root.status) ?? "requested",
+      handoffOwner: "Paying",
+      handoffMode: stringValue(root.handoffMode) ?? "paying_payout_request",
+      nextAction: stringValue(root.nextAction) ?? "Continue in the Paying payout flow.",
+      payoutRequestId: stringValue(root.payoutRequestId ?? root.requestId),
       payload: root,
     });
   });

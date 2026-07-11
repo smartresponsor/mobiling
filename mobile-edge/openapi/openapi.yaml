@@ -501,6 +501,25 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorPayoutPayload' } } } }
         '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /vendor/payout/{vendorId}/request-handoff:
+    post:
+      summary: Mobile vendor payout request handoff
+      description: Vendoring owns vendor readiness and request intent; Paying owns account tokenization, calculation, execution, settlement, and provider status.
+      parameters:
+        - in: path
+          name: vendorId
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobileVendorPayoutRequestHandoffRequest' }
+      responses:
+        '200': { description: Handoff created, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorPayoutRequestHandoffPayload' } } } }
+        '202': { description: Handoff accepted, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorPayoutRequestHandoffPayload' } } } }
+        '422': { description: Invalid payout handoff payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /vendor/transaction/{vendorId}:
     get:
       summary: Mobile vendor transaction list
@@ -1031,6 +1050,25 @@ components:
         availableAmount: { type: number }
         pendingAmount: { type: number }
         payoutAccountLabel: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        payload: { type: object, additionalProperties: true }
+    MobileVendorPayoutRequestHandoffRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        requestedAmount: { anyOf: [{ type: number, minimum: 0 }, { type: 'null' }] }
+        currency: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        note: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+    MobileVendorPayoutRequestHandoffPayload:
+      type: object
+      additionalProperties: false
+      required: [vendorId, status, handoffOwner, handoffMode, nextAction, payload]
+      properties:
+        vendorId: { type: string, minLength: 1 }
+        status: { type: string, minLength: 1 }
+        handoffOwner: { type: string, minLength: 1 }
+        handoffMode: { type: string, minLength: 1 }
+        nextAction: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        payoutRequestId: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         payload: { type: object, additionalProperties: true }
     MobileVendorTransactionListPayload:
       type: object

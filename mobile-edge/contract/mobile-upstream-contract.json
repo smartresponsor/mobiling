@@ -199,6 +199,13 @@
     },
     {
       "owner": "Vendoring",
+      "mobileRoute": "POST /vendor/payout/:vendorId/request-handoff",
+      "upstreamRoute": "POST /my/vendor/payout/request",
+      "status": "declared-in-app",
+      "handoffOwner": "Paying"
+    },
+    {
+      "owner": "Vendoring",
       "mobileRoute": "GET /vendor/transaction/:vendorId",
       "upstreamRoute": "GET /api/vendor/transaction/list/{vendorId}",
       "status": "declared-in-app"

@@ -394,6 +394,14 @@
       "fixture": "fixture/mobile/vendor/payout.success.json"
     },
     {
+      "method": "POST",
+      "path": "/vendor/payout/:vendorId/request-handoff",
+      "owner": "Vendoring",
+      "routeFile": "src/routes/vendor/payout.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileVendorPayoutRequestHandoffPayload"
+    },
+    {
       "method": "GET",
       "path": "/vendor/transaction/:vendorId",
       "owner": "Vendoring",

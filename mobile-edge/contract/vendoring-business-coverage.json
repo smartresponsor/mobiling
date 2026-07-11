@@ -28,9 +28,9 @@
     "rule": "Capabilities marked covered must have concrete mobile-edge, Android, iOS, and navigation evidence. Capabilities not covered must have an explicit nextIteration or exclusion reason."
   },
   "summary": {
-    "covered": 8,
+    "covered": 9,
     "partial": 5,
-    "missing": 6,
+    "missing": 5,
     "operatorOnly": 5,
     "externalOwner": 7
   },
@@ -137,17 +137,19 @@
     {
       "key": "vendor.payout.readiness_request_handoff",
       "label": "Vendor payout readiness and request handoff",
-      "status": "missing",
+      "status": "covered",
       "vendoringRoute": "GET /api/vendor/payout/show/{vendorId}; POST /my/vendor/payout/request",
+      "mobileEdgeRoute": "POST /vendor/payout/:vendorId/request-handoff",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/payout.ts",
+      "androidGateway": "client/android/Data/Vendor/Payout/VendorHttpPayoutGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Payout/VendorLoadPayoutUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobilePayoutScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Payout/HttpVendorPayoutGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Payout/LoadVendorPayoutUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorPayoutView.swift",
+      "navigationRoute": "vendor/payout",
       "mobileRole": "vendor_self_service",
-      "nextIteration": "M20.4-vendor-payout-readiness-handoff",
-      "boundaryRule": "Vendoring may expose vendor-facing payout readiness, preferences summary, payable projection, and request intent only. It must not own external account tokenization, payout calculation, execution, settlement, or provider state.",
-      "missingEvidence": [
-        "mobileEdgeRoute for request handoff",
-        "Android readiness/request screen",
-        "iOS readiness/request screen",
-        "Paying handoff contract"
-      ]
+      "boundaryRule": "Vendoring exposes vendor-facing payout readiness, payable projection, and request intent only. The returned handoffOwner is Paying; account tokenization, payout calculation, execution, settlement, and provider state remain outside Vendoring."
     },
     {
       "key": "paying.payout.account_tokenization",
