@@ -32,6 +32,39 @@ public struct HttpVendorProfileGateway: VendorProfileGateway {
         return try payload(from: data, fallbackVendorId: vendorId)
     }
 
+    public func updateVendorProfile(vendorId: String, request: MobileVendorProfileUpdateRequest) async throws -> MobileVendorProfilePayload {
+        guard let encodedVendorId = vendorId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let url = URL(string: normalizedBaseUrl() + "/vendor/profile/" + encodedVendorId)
+        else {
+            throw HttpVendorProfileGatewayError.invalidUrl
+        }
+
+        var requestObject: [String: Any] = [:]
+        requestObject["displayName"] = request.displayName?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? request.displayName : NSNull()
+        requestObject["brandName"] = request.brandName?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? request.brandName : NSNull()
+        requestObject["about"] = request.about?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? request.about : NSNull()
+        requestObject["website"] = request.website?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? request.website : NSNull()
+        requestObject["avatarUrl"] = request.avatarUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? request.avatarUrl : NSNull()
+        requestObject["coverUrl"] = request.coverUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? request.coverUrl : NSNull()
+
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.httpBody = try JSONSerialization.data(withJSONObject: requestObject)
+
+        let (data, response) = try await session.data(for: urlRequest)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw HttpVendorProfileGatewayError.invalidResponse
+        }
+
+        guard (200..<300).contains(httpResponse.statusCode) else {
+            throw HttpVendorProfileGatewayError.requestFailed(errorMessage(data: data, statusCode: httpResponse.statusCode))
+        }
+
+        return try payload(from: data, fallbackVendorId: vendorId)
+    }
+
     private func payload(from data: Data, fallbackVendorId: String) throws -> MobileVendorProfilePayload {
         guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw HttpVendorProfileGatewayError.invalidPayload

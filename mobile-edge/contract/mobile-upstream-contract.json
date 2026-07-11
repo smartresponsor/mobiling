@@ -169,6 +169,12 @@
     },
     {
       "owner": "Vendoring",
+      "mobileRoute": "POST /vendor/profile/:vendorId",
+      "upstreamRoute": "POST /api/vendor/profile/update/{vendorId}",
+      "status": "declared-in-app"
+    },
+    {
+      "owner": "Vendoring",
       "mobileRoute": "GET /vendor/summary/:vendorId",
       "upstreamRoute": "GET /api/vendor/summary/show/{vendorId}",
       "status": "declared-in-app"

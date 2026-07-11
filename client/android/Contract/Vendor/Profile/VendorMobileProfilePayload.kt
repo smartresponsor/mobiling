@@ -14,3 +14,12 @@ data class VendorMobileProfilePayload(
     val website: String?,
     val publicationStatus: String?,
 )
+
+data class VendorMobileProfileUpdateRequest(
+    val displayName: String?,
+    val brandName: String?,
+    val about: String?,
+    val website: String?,
+    val avatarUrl: String?,
+    val coverUrl: String?,
+)

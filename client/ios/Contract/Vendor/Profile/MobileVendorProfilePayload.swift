@@ -14,3 +14,12 @@ public struct MobileVendorProfilePayload: Sendable {
     public let website: String?
     public let publicationStatus: String?
 }
+
+public struct MobileVendorProfileUpdateRequest: Sendable {
+    public let displayName: String?
+    public let brandName: String?
+    public let about: String?
+    public let website: String?
+    public let avatarUrl: String?
+    public let coverUrl: String?
+}

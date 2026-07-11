@@ -6,6 +6,12 @@ public struct MobileVendorProfileView: View {
 
     @State private var profile: MobileVendorProfileScreenContract?
     @State private var errorMessage: String?
+    @State private var saveMessage: String?
+    @State private var displayName: String = ""
+    @State private var brandName: String = ""
+    @State private var about: String = ""
+    @State private var website: String = ""
+    @State private var saving: Bool = false
 
     public init(vendorId: String?, vendorProfileGateway: VendorProfileGateway?) {
         self.vendorId = vendorId
@@ -44,6 +50,22 @@ public struct MobileVendorProfileView: View {
                     field("Website", profile.website)
                     field("Avatar URL", profile.avatarUrl)
                     field("Cover URL", profile.coverUrl)
+                }
+
+                Section("Edit profile") {
+                    TextField("Display name", text: $displayName)
+                    TextField("Brand name", text: $brandName)
+                    TextField("About", text: $about, axis: .vertical)
+                    TextField("Website", text: $website)
+                    Button(saving ? "Saving..." : "Save profile") {
+                        Task { await save(profile: profile) }
+                    }
+                    .disabled(saving)
+
+                    if let saveMessage {
+                        Text(saveMessage)
+                            .font(.footnote)
+                    }
                 }
             } else {
                 Section {
@@ -84,8 +106,49 @@ public struct MobileVendorProfileView: View {
         do {
             let payload = try await LoadVendorProfileUseCase(gateway: vendorProfileGateway)(vendorId: vendorId)
             profile = MobileVendorProfileScreenContract(payload: payload)
+            displayName = profile?.title ?? ""
+            brandName = profile?.brandName ?? ""
+            about = profile?.about ?? ""
+            website = profile?.website ?? ""
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+}
+
+private extension MobileVendorProfileView {
+    func save(profile currentProfile: MobileVendorProfileScreenContract) async {
+        guard let vendorId, !vendorId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            saveMessage = "Profile requires an active vendor session."
+            return
+        }
+
+        guard let vendorProfileGateway else {
+            saveMessage = "Vendor profile gateway is not available."
+            return
+        }
+
+        saving = true
+        saveMessage = nil
+
+        do {
+            let payload = try await UpdateVendorProfileUseCase(gateway: vendorProfileGateway)(
+                vendorId: vendorId,
+                request: MobileVendorProfileUpdateRequest(
+                    displayName: displayName,
+                    brandName: brandName,
+                    about: about,
+                    website: website,
+                    avatarUrl: currentProfile.avatarUrl,
+                    coverUrl: currentProfile.coverUrl
+                )
+            )
+            profile = MobileVendorProfileScreenContract(payload: payload)
+            saveMessage = "Vendor profile saved."
+        } catch {
+            saveMessage = error.localizedDescription
+        }
+
+        saving = false
     }
 }

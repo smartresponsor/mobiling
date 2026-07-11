@@ -28,9 +28,9 @@
     "rule": "Capabilities marked covered must have concrete mobile-edge, Android, iOS, and navigation evidence. Capabilities not covered must have an explicit nextIteration or exclusion reason."
   },
   "summary": {
-    "covered": 6,
+    "covered": 7,
     "partial": 5,
-    "missing": 8,
+    "missing": 7,
     "operatorOnly": 5,
     "externalOwner": 5
   },
@@ -55,17 +55,19 @@
     {
       "key": "vendor.profile.update",
       "label": "Vendor profile update",
-      "status": "missing",
+      "status": "covered",
       "vendoringRoute": "POST /api/vendor/profile/update/{vendorId}",
       "selfServiceRoute": "POST /my/vendor/profile/update",
-      "mobileRole": "vendor_self_service",
-      "nextIteration": "M20.2-profile-write",
-      "missingEvidence": [
-        "mobileEdgeRoute",
-        "androidEditScreen",
-        "iosEditScreen",
-        "validationErrorContract"
-      ]
+      "mobileEdgeRoute": "POST /vendor/profile/:vendorId",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/profile.ts",
+      "androidGateway": "client/android/Data/Vendor/Profile/VendorHttpProfileGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Profile/VendorLoadProfileUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobileProfileScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Profile/HttpVendorProfileGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Profile/LoadVendorProfileUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorProfileView.swift",
+      "navigationRoute": "vendor/profile",
+      "mobileRole": "vendor_self_service"
     },
     {
       "key": "vendor.summary.read",

@@ -33,3 +33,16 @@ export const mobileVendorProfilePayload = {
     publicationStatus: nullableStringField(1),
   },
 } as const;
+
+export const mobileVendorProfileUpdateRequest = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    displayName: nullableStringField(1),
+    brandName: nullableStringField(1),
+    about: nullableStringField(1),
+    website: nullableStringField(1),
+    avatarUrl: nullableStringField(1),
+    coverUrl: nullableStringField(1),
+  },
+} as const;

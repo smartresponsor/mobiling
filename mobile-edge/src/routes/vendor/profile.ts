@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { mobileAccessErrorPayload } from "../../contract/access/error.js";
-import { mobileVendorProfilePayload } from "../../contract/vendor/profile.js";
+import { mobileVendorProfilePayload, mobileVendorProfileUpdateRequest } from "../../contract/vendor/profile.js";
 import { VendoringApiClient, type VendoringApiErrorPayload } from "../../client/vendoring/vendoringApiClient.js";
 
 const vendoringApiClient = new VendoringApiClient();
@@ -18,6 +18,15 @@ interface MobileVendorProfilePayload {
   about: string | null;
   website: string | null;
   publicationStatus: string | null;
+}
+
+interface MobileVendorProfileUpdateRequest {
+  displayName?: string | null;
+  brandName?: string | null;
+  about?: string | null;
+  website?: string | null;
+  avatarUrl?: string | null;
+  coverUrl?: string | null;
 }
 
 function forwardedHeaders(request: { headers: Record<string, unknown> }): Record<string, string> {
@@ -123,9 +132,52 @@ function normalizeErrorPayload(body: unknown): VendoringApiErrorPayload {
   };
 }
 
+function nullablePayloadString(source: Record<string, unknown>, field: string): string | null | undefined {
+  if (!Object.prototype.hasOwnProperty.call(source, field)) {
+    return undefined;
+  }
+
+  const value = source[field];
+
+  if (null === value) {
+    return null;
+  }
+
+  return stringValue(value);
+}
+
+function normalizeProfileUpdate(body: unknown): MobileVendorProfileUpdateRequest | null {
+  if (!isRecord(body)) {
+    return null;
+  }
+
+  const payload: MobileVendorProfileUpdateRequest = {};
+
+  for (const field of ["displayName", "brandName", "about", "website", "avatarUrl", "coverUrl"] as const) {
+    const value = nullablePayloadString(body, field);
+
+    if (undefined !== value) {
+      payload[field] = value;
+    }
+  }
+
+  return payload;
+}
+
 function vendorProfileSchemas() {
   return {
     profile: {
+      response: {
+        200: mobileVendorProfilePayload,
+        400: mobileAccessErrorPayload,
+        404: mobileAccessErrorPayload,
+        422: mobileAccessErrorPayload,
+        500: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload,
+      },
+    },
+    update: {
+      body: mobileVendorProfileUpdateRequest,
       response: {
         200: mobileVendorProfilePayload,
         400: mobileAccessErrorPayload,
@@ -154,6 +206,39 @@ export default async function route(app: FastifyInstance): Promise<void> {
 
     const result = await vendoringApiClient.getProfile(
       vendorId,
+      forwardedHeaders(request as { headers: Record<string, unknown> }),
+    );
+
+    if (result.status >= 200 && result.status < 300) {
+      return reply.code(200).send(normalizeProfile(vendorId, result.body));
+    }
+
+    return reply.code(result.status).send(normalizeErrorPayload(result.body));
+  });
+
+  app.post("/vendor/profile/:vendorId", { schema: schemas.update }, async (request, reply) => {
+    const params = request.params as { vendorId?: string };
+    const vendorId = stringValue(params.vendorId);
+
+    if (null === vendorId) {
+      return reply.code(400).send({
+        code: "invalid_vendor_id",
+        message: "Vendor profile update requires a vendor id.",
+      });
+    }
+
+    const update = normalizeProfileUpdate(request.body);
+
+    if (null === update) {
+      return reply.code(422).send({
+        code: "invalid_vendor_profile_update",
+        message: "Vendor profile update requires a JSON object.",
+      });
+    }
+
+    const result = await vendoringApiClient.updateProfile(
+      vendorId,
+      update,
       forwardedHeaders(request as { headers: Record<string, unknown> }),
     );
 

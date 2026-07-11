@@ -441,6 +441,22 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorProfilePayload' } } } }
         '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+    post:
+      summary: Mobile vendor profile update
+      parameters:
+        - in: path
+          name: vendorId
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobileVendorProfileUpdateRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorProfilePayload' } } } }
+        '422': { description: Invalid vendor profile update payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /vendor/summary/{vendorId}:
     get:
       summary: Mobile vendor summary
@@ -946,6 +962,16 @@ components:
         about: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         website: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         publicationStatus: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+    MobileVendorProfileUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        displayName: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        brandName: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        about: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        website: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        avatarUrl: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        coverUrl: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
     MobileVendorSummaryPayload:
       type: object
       additionalProperties: false

@@ -342,6 +342,14 @@
       "fixture": "fixture/mobile/vendor/profile.success.json"
     },
     {
+      "method": "POST",
+      "path": "/vendor/profile/:vendorId",
+      "owner": "Vendoring",
+      "routeFile": "src/routes/vendor/profile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileVendorProfilePayload"
+    },
+    {
       "method": "GET",
       "path": "/vendor/summary/:vendorId",
       "owner": "Vendoring",

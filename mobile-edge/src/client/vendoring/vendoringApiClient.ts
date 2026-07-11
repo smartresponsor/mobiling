@@ -29,6 +29,10 @@ export class VendoringApiClient {
     return this.request("GET", `/api/vendor/profile/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
   }
 
+  updateProfile(vendorId: string, body: unknown, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("POST", `/api/vendor/profile/update/${encodeURIComponent(vendorId)}`, body, forwardedHeaders);
+  }
+
   getSummary(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
     return this.request("GET", `/api/vendor/summary/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
   }
