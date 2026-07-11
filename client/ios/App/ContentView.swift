@@ -15,6 +15,9 @@ struct ContentView: View {
                 browseGateway: HttpCatalogGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                 detailGateway: HttpCatalogGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
             ),
+            pageFeatureBridge: PageFeatureBridge(
+                gateway: HttpPageGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
+            ),
             navigationShellGateway: HttpNavigationShellGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
             vendorProfileGateway: HttpVendorProfileGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
             vendorSummaryGateway: HttpVendorSummaryGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),

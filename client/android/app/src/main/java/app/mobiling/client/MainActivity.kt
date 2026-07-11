@@ -17,11 +17,13 @@ import app.mobiling.client.data.auth.session.AccessHttpAuthSessionGateway
 import app.mobiling.client.data.catalog.CatalogHttpGateway
 import app.mobiling.client.data.cart.CartHttpGateway
 import app.mobiling.client.data.navigation.shell.NavigationHttpShellGateway
+import app.mobiling.client.data.page.HttpPageGateway
 import app.mobiling.client.data.vendor.payout.VendorHttpPayoutGateway
 import app.mobiling.client.data.vendor.profile.VendorHttpProfileGateway
 import app.mobiling.client.data.vendor.statement.VendorHttpStatementGateway
 import app.mobiling.client.data.vendor.summary.VendorHttpSummaryGateway
 import app.mobiling.client.data.vendor.transaction.VendorHttpTransactionGateway
+import app.mobiling.client.page.PageFeatureBridge
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +47,9 @@ class MainActivity : ComponentActivity() {
             browseGateway = catalogGateway,
             detailGateway = catalogGateway,
         )
+        val pageFeatureBridge = PageFeatureBridge(
+            pageGateway = HttpPageGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
+        )
 
         setContent {
             MaterialTheme {
@@ -54,6 +59,7 @@ class MainActivity : ComponentActivity() {
                         cartFeatureBridge = cartFeatureBridge,
                         catalogFeatureBridge = catalogFeatureBridge,
                         attachmentFeatureBridge = attachmentFeatureBridge,
+                        pageFeatureBridge = pageFeatureBridge,
                         navigationShellGateway = NavigationHttpShellGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                         vendorProfileGateway = VendorHttpProfileGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                         vendorSummaryGateway = VendorHttpSummaryGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),

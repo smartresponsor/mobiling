@@ -137,6 +137,30 @@
       "status": "declared-in-component"
     },
     {
+      "owner": "Paging",
+      "mobileRoute": "GET /page",
+      "upstreamRoute": "GET /page/",
+      "status": "declared-in-component"
+    },
+    {
+      "owner": "Paging",
+      "mobileRoute": "GET /page/:slug",
+      "upstreamRoute": "GET /page/{slug}",
+      "status": "declared-in-component"
+    },
+    {
+      "owner": "Paging",
+      "mobileRoute": "GET /page/:slug/revision/:revisionNumber",
+      "upstreamRoute": "GET /page/{slug}?revision={revisionNumber}",
+      "status": "mobile-handoff"
+    },
+    {
+      "owner": "Paging",
+      "mobileRoute": "POST /page/:slug/accept",
+      "upstreamRoute": "POST /api/page/{slug}/accept",
+      "status": "mobile-handoff"
+    },
+    {
       "owner": "Vendoring",
       "mobileRoute": "GET /vendor/profile/:vendorId",
       "upstreamRoute": "GET /api/vendor/profile/show/{vendorId}",

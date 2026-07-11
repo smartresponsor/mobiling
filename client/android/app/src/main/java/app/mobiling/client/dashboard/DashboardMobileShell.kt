@@ -44,6 +44,8 @@ import app.mobiling.client.data.vendor.summary.VendorSummaryGateway
 import app.mobiling.client.data.vendor.transaction.VendorTransactionGateway
 import app.mobiling.client.ui.navigation.shell.NavigationMobileShellScreenContract
 import app.mobiling.client.navigation.MobileRouteResolver
+import app.mobiling.client.page.PageFeatureBridge
+import app.mobiling.client.page.PageMobileScreen
 import app.mobiling.client.usecase.navigation.shell.NavigationLoadShellUseCase
 import app.mobiling.client.vendor.VendorMobilePayoutScreen
 import app.mobiling.client.vendor.VendorMobileProfileScreen
@@ -58,6 +60,7 @@ fun DashboardMobileShell(
     cartFeatureBridge: CartFeatureBridge? = null,
     catalogFeatureBridge: CatalogFeatureBridge? = null,
     attachmentFeatureBridge: AttachmentFeatureBridge? = null,
+    pageFeatureBridge: PageFeatureBridge? = null,
     vendorId: String? = null,
     vendorProfileGateway: VendorProfileGateway? = null,
     vendorSummaryGateway: VendorSummaryGateway? = null,
@@ -120,6 +123,7 @@ fun DashboardMobileShell(
             cartFeatureBridge = cartFeatureBridge,
             catalogFeatureBridge = catalogFeatureBridge,
             attachmentFeatureBridge = attachmentFeatureBridge,
+            pageFeatureBridge = pageFeatureBridge,
             vendorId = vendorId,
             vendorProfileGateway = vendorProfileGateway,
             vendorSummaryGateway = vendorSummaryGateway,
@@ -156,6 +160,7 @@ private fun DashboardContent(
     cartFeatureBridge: CartFeatureBridge?,
     catalogFeatureBridge: CatalogFeatureBridge?,
     attachmentFeatureBridge: AttachmentFeatureBridge?,
+    pageFeatureBridge: PageFeatureBridge?,
     vendorId: String?,
     vendorProfileGateway: VendorProfileGateway?,
     vendorSummaryGateway: VendorSummaryGateway?,
@@ -180,6 +185,7 @@ private fun DashboardContent(
                     "catalog" -> "Catalog"
                     "catalog/browse" -> "Catalog"
                     "catalog/search" -> "Catalog Search"
+                    "page" -> "Pages"
                     "vendor" -> "Vendor"
                     "vendor/profile" -> "My Profile"
                     "vendor/summary" -> "Vendor Summary"
@@ -213,6 +219,9 @@ private fun DashboardContent(
             "catalog/search" -> item {
                 CatalogMobileScreen(catalogFeatureBridge = catalogFeatureBridge, searchText = "")
             }
+            "page" -> item {
+                PageMobileScreen(pageFeatureBridge = pageFeatureBridge)
+            }
             "vendor" -> item {
                 ShellSection(title = "Vendor", items = shell.vendorContext, onItemClick = { item ->
                     item.route?.let(onRouteSelected)
@@ -243,6 +252,13 @@ private fun DashboardContent(
                     CatalogMobileScreen(
                         catalogFeatureBridge = catalogFeatureBridge,
                         catalogNodeId = selectedRoute.removePrefix("catalog/node/").takeIf { it.isNotBlank() },
+                    )
+                }
+            } else if (selectedRoute.startsWith("page/")) {
+                item {
+                    PageMobileScreen(
+                        pageFeatureBridge = pageFeatureBridge,
+                        slug = selectedRoute.removePrefix("page/").substringBefore("/revision/").takeIf { it.isNotBlank() },
                     )
                 }
             } else item {
@@ -292,6 +308,7 @@ private fun iconLabel(item: NavigationMobileItemPayload): String =
         "attachment" -> "📎"
         "message" -> "💬"
         "catalog" -> "🛍"
+        "page" -> "📄"
         "key" -> "🔑"
         "logout" -> "↩"
         "summary" -> "📊"
@@ -321,6 +338,7 @@ private fun fallbackShell(): NavigationMobileShellScreenContract = NavigationMob
         item("cart", "Cart", "cart", true, "cart"),
         item("vendor", "Vendor", "store", true, "vendor"),
         item("catalog", "Catalog", "catalog", true, "catalog"),
+        item("page", "Pages", "page", true, "page"),
         item("message", "Message", "message", false, "message"),
         item("attachment", "Attachment", "attachment", true, "attachment"),
     ),

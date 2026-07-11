@@ -29,6 +29,9 @@ object MobileRouteResolver {
             route == "catalog/browse" -> MobileRoute.Catalog.Browse
             route == "catalog/search" -> MobileRoute.Catalog.Search(query["q"] ?: query["searchText"])
             segments.size == 3 && segments[0] == "catalog" && segments[1] == "node" -> MobileRoute.Catalog.Node(segments[2])
+            route == "page" -> MobileRoute.Page.Root
+            segments.size == 2 && segments[0] == "page" -> MobileRoute.Page.View(segments[1])
+            segments.size == 4 && segments[0] == "page" && segments[2] == "revision" -> MobileRoute.Page.Revision(segments[1], segments[3])
             route == "message" -> MobileRoute.Message.Inbox
             segments.size == 3 && segments[0] == "message" && segments[1] == "thread" -> MobileRoute.Message.Thread(segments[2])
             route == "attachment" -> MobileRoute.Attachment.Root
@@ -68,6 +71,9 @@ object MobileRouteResolver {
         MobileRoute.Catalog.Browse,
         is MobileRoute.Catalog.Node,
         is MobileRoute.Catalog.Search,
+        MobileRoute.Page.Root,
+        is MobileRoute.Page.View,
+        is MobileRoute.Page.Revision,
         MobileRoute.Attachment.Root -> true
         else -> false
     }

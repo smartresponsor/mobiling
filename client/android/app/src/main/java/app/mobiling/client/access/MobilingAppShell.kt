@@ -16,6 +16,7 @@ import app.mobiling.client.catalog.CatalogFeatureBridge
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.cart.CartFeatureBridge
 import app.mobiling.client.dashboard.DashboardMobileShell
+import app.mobiling.client.page.PageFeatureBridge
 import app.mobiling.client.data.navigation.shell.NavigationShellGateway
 import app.mobiling.client.data.vendor.payout.VendorPayoutGateway
 import app.mobiling.client.data.vendor.profile.VendorProfileGateway
@@ -30,6 +31,7 @@ fun MobilingAppShell(
     cartFeatureBridge: CartFeatureBridge? = null,
     catalogFeatureBridge: CatalogFeatureBridge? = null,
     attachmentFeatureBridge: AttachmentFeatureBridge? = null,
+    pageFeatureBridge: PageFeatureBridge? = null,
     navigationShellGateway: NavigationShellGateway? = null,
     vendorProfileGateway: VendorProfileGateway? = null,
     vendorSummaryGateway: VendorSummaryGateway? = null,
@@ -77,6 +79,7 @@ fun MobilingAppShell(
                 cartFeatureBridge = cartFeatureBridge,
                 catalogFeatureBridge = catalogFeatureBridge,
                 attachmentFeatureBridge = attachmentFeatureBridge,
+                pageFeatureBridge = pageFeatureBridge,
                 vendorId = activeVendorId,
                 vendorProfileGateway = vendorProfileGateway,
                 vendorSummaryGateway = vendorSummaryGateway,

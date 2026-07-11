@@ -26,6 +26,7 @@ public enum MobileRouteResolver {
         case "catalog": return .catalog
         case "catalog/browse": return .catalogBrowse
         case "catalog/search": return .catalogSearch(searchText: query["q"] ?? query["searchText"])
+        case "page": return .page
         case "message": return .message
         case "attachment": return .attachment
         case "cart": return .cart
@@ -63,6 +64,9 @@ public enum MobileRouteResolver {
              .catalogBrowse,
              .catalogSearch,
              .catalogNode,
+             .page,
+             .pageView,
+             .pageRevision,
              .attachment:
             return true
         default:
@@ -80,6 +84,12 @@ public enum MobileRouteResolver {
     private static func resolveSegmentedRoute(_ segments: [String]) -> MobileRoute? {
         if segments.count == 3, segments[0] == "catalog", segments[1] == "node" {
             return .catalogNode(catalogNodeId: segments[2])
+        }
+        if segments.count == 2, segments[0] == "page" {
+            return .pageView(slug: segments[1])
+        }
+        if segments.count == 4, segments[0] == "page", segments[2] == "revision" {
+            return .pageRevision(slug: segments[1], revisionNumber: segments[3])
         }
         if segments.count == 3, segments[0] == "message", segments[1] == "thread" {
             return .messageThread(threadId: segments[2])

@@ -374,6 +374,56 @@ paths:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAttachmentUploadHandoffPayload' } } } }
         '422': { description: Invalid attachment upload handoff payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
         '503': { description: Attaching API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /page:
+    get:
+      summary: Mobile page list
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobilePageListPayload' } } } }
+        '503': { description: Paging API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /page/{slug}:
+    get:
+      summary: Mobile page view
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobilePageViewPayload' } } } }
+        '403': { description: Access denied, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '404': { description: Page not found, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Paging API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /page/{slug}/revision/{revisionNumber}:
+    get:
+      summary: Mobile page revision view
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, minLength: 1 }
+        - in: path
+          name: revisionNumber
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobilePageViewPayload' } } } }
+        '403': { description: Access denied, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '404': { description: Page revision not found, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Paging API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /page/{slug}/accept:
+    post:
+      summary: Mobile page acceptance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobilePageAcceptanceRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobilePageAcceptancePayload' } } } }
+        '403': { description: Access denied, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '409': { description: Stale revision, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '422': { description: Invalid acceptance payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Paging API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /navigation/mobile/shell:
     get:
       summary: Mobile navigation shell
@@ -815,6 +865,69 @@ components:
         checkoutUrl: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         status: { type: string, minLength: 1 }
         expiresAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        payload: { type: object, additionalProperties: true }
+    MobilePageSummaryPayload:
+      type: object
+      additionalProperties: true
+      required: [code, slug, title]
+      properties:
+        code: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1 }
+        kind: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        status: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        updatedAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+    MobilePageListPayload:
+      type: object
+      additionalProperties: true
+      required: [pages, payload]
+      properties:
+        pages:
+          type: array
+          items: { $ref: '#/components/schemas/MobilePageSummaryPayload' }
+        payload: { type: object, additionalProperties: true }
+    MobilePageViewPayload:
+      type: object
+      additionalProperties: true
+      required: [code, slug, title, bodyText, payload]
+      properties:
+        code: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1 }
+        kind: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        status: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        revisionNumber: { anyOf: [{ type: integer, minimum: 0 }, { type: 'null' }] }
+        bodyHtml: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        bodyText: { type: string }
+        checksum: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        renderHints: { type: object, additionalProperties: true }
+        publishedAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        updatedAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        acceptanceRequired: { type: boolean }
+        accepted: { type: boolean }
+        actions:
+          type: array
+          items: { type: object, additionalProperties: true }
+        payload: { type: object, additionalProperties: true }
+    MobilePageAcceptanceRequest:
+      type: object
+      additionalProperties: true
+      required: [revisionNumber, checksum]
+      properties:
+        revisionNumber: { type: integer, minimum: 0 }
+        checksum: { type: string, minLength: 1 }
+        deviceContext: { type: object, additionalProperties: true }
+    MobilePageAcceptancePayload:
+      type: object
+      additionalProperties: true
+      required: [status, slug, accepted, payload]
+      properties:
+        status: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        revisionNumber: { anyOf: [{ type: integer, minimum: 0 }, { type: 'null' }] }
+        checksum: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        accepted: { type: boolean }
+        acceptedAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         payload: { type: object, additionalProperties: true }
     MobileVendorProfilePayload:
       type: object

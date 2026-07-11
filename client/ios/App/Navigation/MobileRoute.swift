@@ -22,6 +22,9 @@ public enum MobileRoute: Sendable, Equatable {
     case catalogBrowse
     case catalogNode(catalogNodeId: String)
     case catalogSearch(searchText: String?)
+    case page
+    case pageView(slug: String)
+    case pageRevision(slug: String, revisionNumber: String)
     case message
     case messageThread(threadId: String)
     case attachment

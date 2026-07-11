@@ -288,6 +288,50 @@
     },
     {
       "method": "GET",
+      "path": "/page",
+      "owner": "Paging",
+      "routeFile": "src/routes/page/mobile.ts",
+      "routeClass": "screen",
+      "screen": "page.list",
+      "responseSchema": "MobilePageListPayload",
+      "contractFile": "src/contract/page/index.ts",
+      "fixture": "fixture/mobile/page/list.success.json"
+    },
+    {
+      "method": "GET",
+      "path": "/page/:slug",
+      "owner": "Paging",
+      "routeFile": "src/routes/page/mobile.ts",
+      "routeClass": "screen",
+      "screen": "page.view",
+      "responseSchema": "MobilePageViewPayload",
+      "contractFile": "src/contract/page/index.ts",
+      "fixture": "fixture/mobile/page/view.success.json"
+    },
+    {
+      "method": "GET",
+      "path": "/page/:slug/revision/:revisionNumber",
+      "owner": "Paging",
+      "routeFile": "src/routes/page/mobile.ts",
+      "routeClass": "screen",
+      "screen": "page.revision",
+      "responseSchema": "MobilePageViewPayload",
+      "contractFile": "src/contract/page/index.ts",
+      "fixture": "fixture/mobile/page/view.success.json"
+    },
+    {
+      "method": "POST",
+      "path": "/page/:slug/accept",
+      "owner": "Paging",
+      "routeFile": "src/routes/page/mobile.ts",
+      "routeClass": "screen",
+      "screen": "page.acceptance",
+      "responseSchema": "MobilePageAcceptancePayload",
+      "contractFile": "src/contract/page/index.ts",
+      "fixture": "fixture/mobile/page/acceptance.success.json"
+    },
+    {
+      "method": "GET",
       "path": "/vendor/profile/:vendorId",
       "owner": "Vendoring",
       "routeFile": "src/routes/vendor/profile.ts",

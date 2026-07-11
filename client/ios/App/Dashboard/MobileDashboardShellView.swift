@@ -4,6 +4,7 @@ public struct MobileDashboardShellView: View {
     private let navigationShellGateway: NavigationShellGateway?
     private let attachmentFeatureBridge: AttachmentFeatureBridge?
     private let catalogFeatureBridge: CatalogFeatureBridge?
+    private let pageFeatureBridge: PageFeatureBridge?
     private let vendorId: String?
     private let vendorProfileGateway: VendorProfileGateway?
     private let vendorSummaryGateway: VendorSummaryGateway?
@@ -18,10 +19,11 @@ public struct MobileDashboardShellView: View {
     @State private var accountOpen: Bool = false
     @State private var shell: MobileNavigationShellScreenContract = MobileDashboardShellView.fallbackShell()
 
-    public init(navigationShellGateway: NavigationShellGateway? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, vendorId: String? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil, onSignOut: @escaping () -> Void) {
+    public init(navigationShellGateway: NavigationShellGateway? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, vendorId: String? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil, onSignOut: @escaping () -> Void) {
         self.navigationShellGateway = navigationShellGateway
         self.attachmentFeatureBridge = attachmentFeatureBridge
         self.catalogFeatureBridge = catalogFeatureBridge
+        self.pageFeatureBridge = pageFeatureBridge
         self.vendorId = vendorId
         self.vendorProfileGateway = vendorProfileGateway
         self.vendorSummaryGateway = vendorSummaryGateway
@@ -76,6 +78,12 @@ public struct MobileDashboardShellView: View {
                         .toolbar { accountToolbar }
                 } else if moreContentRoute.hasPrefix("catalog/node/") {
                     MobileCatalogView(catalogFeatureBridge: catalogFeatureBridge, catalogNodeId: String(moreContentRoute.dropFirst("catalog/node/".count)))
+                        .toolbar { accountToolbar }
+                } else if moreContentRoute == "page" {
+                    MobilePageView(pageFeatureBridge: pageFeatureBridge)
+                        .toolbar { accountToolbar }
+                } else if moreContentRoute.hasPrefix("page/") {
+                    MobilePageView(pageFeatureBridge: pageFeatureBridge, slug: String(moreContentRoute.dropFirst("page/".count)).components(separatedBy: "/revision/").first)
                         .toolbar { accountToolbar }
                 } else {
                     content(title: "More", items: shell.moreDrawer)
@@ -199,7 +207,7 @@ public struct MobileDashboardShellView: View {
             vendorContentRoute = "vendor"
         }
 
-        if route.hasPrefix("catalog") {
+        if route.hasPrefix("catalog") || route.hasPrefix("page") {
             moreContentRoute = route
             selectedRoute = "more"
             accountOpen = false
@@ -218,6 +226,7 @@ public struct MobileDashboardShellView: View {
         case "attachment": return "paperclip"
         case "message": return "message"
         case "catalog": return "bag"
+        case "page": return "doc.text"
         case "key": return "key"
         case "logout": return "rectangle.portrait.and.arrow.right"
         case "menu": return "line.3.horizontal"
@@ -251,6 +260,7 @@ public struct MobileDashboardShellView: View {
                 item("dashboard", "Dashboard", "dashboard", true, "dashboard"),
                 item("vendor", "Vendor", "store", true, "vendor"),
                 item("catalog", "Catalog", "catalog", true, "catalog"),
+                item("page", "Pages", "page", true, "page"),
                 item("message", "Message", "message", false, "message"),
                 item("attachment", "Attachment", "attachment", true, "attachment"),
             ],

@@ -25,6 +25,7 @@ let package = Package(
         "App/Catalog",
         "App/Dashboard",
         "App/Navigation",
+        "App/Page",
         "App/Message",
         "App/Order",
         "App/Product",

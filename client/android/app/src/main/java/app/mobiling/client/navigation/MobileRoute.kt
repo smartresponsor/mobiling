@@ -34,6 +34,12 @@ sealed class MobileRoute(open val routePath: String) {
         data class Search(val searchText: String?) : Catalog("catalog/search")
     }
 
+    sealed class Page(routePath: String) : MobileRoute(routePath) {
+        object Root : Page("page")
+        data class View(val slug: String) : Page("page/$slug")
+        data class Revision(val slug: String, val revisionNumber: String) : Page("page/$slug/revision/$revisionNumber")
+    }
+
     sealed class Message(routePath: String) : MobileRoute(routePath) {
         object Inbox : Message("message")
         data class Thread(val threadId: String) : Message("message/thread/$threadId")
