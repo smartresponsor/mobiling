@@ -20,6 +20,7 @@ import app.mobiling.client.data.navigation.shell.NavigationHttpShellGateway
 import app.mobiling.client.data.page.HttpPageGateway
 import app.mobiling.client.data.vendor.payout.VendorHttpPayoutGateway
 import app.mobiling.client.data.vendor.profile.VendorHttpProfileGateway
+import app.mobiling.client.data.vendor.runtime.VendorHttpRuntimeGateway
 import app.mobiling.client.data.vendor.statement.VendorHttpStatementGateway
 import app.mobiling.client.data.vendor.summary.VendorHttpSummaryGateway
 import app.mobiling.client.data.vendor.transaction.VendorHttpTransactionGateway
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
                         pageFeatureBridge = pageFeatureBridge,
                         navigationShellGateway = NavigationHttpShellGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                         vendorProfileGateway = VendorHttpProfileGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
+                        vendorRuntimeGateway = VendorHttpRuntimeGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                         vendorSummaryGateway = VendorHttpSummaryGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                         vendorStatementGateway = VendorHttpStatementGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                         vendorPayoutGateway = VendorHttpPayoutGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),

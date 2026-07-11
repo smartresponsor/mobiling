@@ -49,6 +49,18 @@ export class VendoringApiClient {
     return this.request("GET", `/api/vendor/transaction/list/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
   }
 
+  getRuntimeFinance(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("GET", `/api/vendor/runtime/finance/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+  }
+
+  getRuntimeStatus(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("GET", `/api/vendor/runtime/status/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+  }
+
+  getRuntimeIntegration(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("GET", `/api/vendor/runtime/integration/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+  }
+
   private async request(method: string, path: string, body: unknown, forwardedHeaders: Record<string, string>): Promise<VendoringApiResponse> {
     const baseUrl = this.baseUrl.trim();
 

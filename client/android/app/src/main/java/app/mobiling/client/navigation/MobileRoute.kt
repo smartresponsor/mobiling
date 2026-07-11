@@ -21,6 +21,7 @@ sealed class MobileRoute(open val routePath: String) {
         object Overview : Vendor("vendor")
         object Profile : Vendor("vendor/profile")
         object Summary : Vendor("vendor/summary")
+        object Runtime : Vendor("vendor/runtime")
         object Statement : Vendor("vendor/statement")
         object Payout : Vendor("vendor/payout")
         object Transaction : Vendor("vendor/transaction")

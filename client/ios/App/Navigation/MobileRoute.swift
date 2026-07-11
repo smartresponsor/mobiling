@@ -14,6 +14,7 @@ public enum MobileRoute: Sendable, Equatable {
     case vendor
     case vendorProfile
     case vendorSummary
+    case vendorRuntime
     case vendorStatement
     case vendorPayout
     case vendorTransaction

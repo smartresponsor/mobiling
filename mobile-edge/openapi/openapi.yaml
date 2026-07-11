@@ -468,6 +468,17 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorSummaryPayload' } } } }
         '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /vendor/runtime/{vendorId}:
+    get:
+      summary: Mobile vendor runtime dashboard
+      parameters:
+        - in: path
+          name: vendorId
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorRuntimePayload' } } } }
+        '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /vendor/statement/{vendorId}:
     get:
       summary: Mobile vendor statement
@@ -982,6 +993,21 @@ components:
         status: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         profileCompletionPercent: { type: integer, minimum: 0, maximum: 100 }
         nextAction: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        payload: { type: object, additionalProperties: true }
+    MobileVendorRuntimePayload:
+      type: object
+      additionalProperties: false
+      required: [vendorId, financeStatus, operationalStatus, integrationStatus, alertCount, readyForOperations, finance, status, integration, payload]
+      properties:
+        vendorId: { type: string, minLength: 1 }
+        financeStatus: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        operationalStatus: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        integrationStatus: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        alertCount: { type: integer, minimum: 0 }
+        readyForOperations: { type: boolean }
+        finance: { type: object, additionalProperties: true }
+        status: { type: object, additionalProperties: true }
+        integration: { type: object, additionalProperties: true }
         payload: { type: object, additionalProperties: true }
     MobileVendorStatementPayload:
       type: object

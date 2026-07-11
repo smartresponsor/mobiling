@@ -39,6 +39,7 @@ import app.mobiling.client.contract.navigation.shell.NavigationMobileItemPayload
 import app.mobiling.client.data.navigation.shell.NavigationShellGateway
 import app.mobiling.client.data.vendor.payout.VendorPayoutGateway
 import app.mobiling.client.data.vendor.profile.VendorProfileGateway
+import app.mobiling.client.data.vendor.runtime.VendorRuntimeGateway
 import app.mobiling.client.data.vendor.statement.VendorStatementGateway
 import app.mobiling.client.data.vendor.summary.VendorSummaryGateway
 import app.mobiling.client.data.vendor.transaction.VendorTransactionGateway
@@ -49,6 +50,7 @@ import app.mobiling.client.page.PageMobileScreen
 import app.mobiling.client.usecase.navigation.shell.NavigationLoadShellUseCase
 import app.mobiling.client.vendor.VendorMobilePayoutScreen
 import app.mobiling.client.vendor.VendorMobileProfileScreen
+import app.mobiling.client.vendor.VendorMobileRuntimeScreen
 import app.mobiling.client.vendor.VendorMobileStatementScreen
 import app.mobiling.client.vendor.VendorMobileSummaryScreen
 import app.mobiling.client.vendor.VendorMobileTransactionScreen
@@ -63,6 +65,7 @@ fun DashboardMobileShell(
     pageFeatureBridge: PageFeatureBridge? = null,
     vendorId: String? = null,
     vendorProfileGateway: VendorProfileGateway? = null,
+    vendorRuntimeGateway: VendorRuntimeGateway? = null,
     vendorSummaryGateway: VendorSummaryGateway? = null,
     vendorStatementGateway: VendorStatementGateway? = null,
     vendorPayoutGateway: VendorPayoutGateway? = null,
@@ -126,6 +129,7 @@ fun DashboardMobileShell(
             pageFeatureBridge = pageFeatureBridge,
             vendorId = vendorId,
             vendorProfileGateway = vendorProfileGateway,
+            vendorRuntimeGateway = vendorRuntimeGateway,
             vendorSummaryGateway = vendorSummaryGateway,
             vendorStatementGateway = vendorStatementGateway,
             vendorPayoutGateway = vendorPayoutGateway,
@@ -163,6 +167,7 @@ private fun DashboardContent(
     pageFeatureBridge: PageFeatureBridge?,
     vendorId: String?,
     vendorProfileGateway: VendorProfileGateway?,
+    vendorRuntimeGateway: VendorRuntimeGateway?,
     vendorSummaryGateway: VendorSummaryGateway?,
     vendorStatementGateway: VendorStatementGateway?,
     vendorPayoutGateway: VendorPayoutGateway?,
@@ -189,6 +194,7 @@ private fun DashboardContent(
                     "vendor" -> "Vendor"
                     "vendor/profile" -> "My Profile"
                     "vendor/summary" -> "Vendor Summary"
+                    "vendor/runtime" -> "Runtime Dashboard"
                     "vendor/statement" -> "Vendor Statement"
                     "vendor/payout" -> "Vendor Payout"
                     "vendor/transaction" -> "Vendor Transaction"
@@ -232,6 +238,9 @@ private fun DashboardContent(
             }
             "vendor/summary" -> item {
                 VendorMobileSummaryScreen(vendorId = vendorId, vendorSummaryGateway = vendorSummaryGateway)
+            }
+            "vendor/runtime" -> item {
+                VendorMobileRuntimeScreen(vendorId = vendorId, vendorRuntimeGateway = vendorRuntimeGateway)
             }
             "vendor/statement" -> item {
                 VendorMobileStatementScreen(vendorId = vendorId, vendorStatementGateway = vendorStatementGateway)
@@ -346,6 +355,7 @@ private fun fallbackShell(): NavigationMobileShellScreenContract = NavigationMob
         item("vendor_overview", "My Vendor", "store", true, "vendor"),
         item("vendor_profile", "My Profile", "person", true, "vendor/profile"),
         item("vendor_summary", "Summary", "summary", true, "vendor/summary"),
+        item("vendor_runtime", "Runtime", "summary", true, "vendor/runtime"),
         item("vendor_statement", "Statement", "statement", true, "vendor/statement"),
         item("vendor_payout", "Payout", "payout", true, "vendor/payout"),
         item("vendor_transaction", "Transaction", "receipt", true, "vendor/transaction"),

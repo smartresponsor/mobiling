@@ -9,18 +9,20 @@ public struct MobilingAppShell: View {
     private let pageFeatureBridge: PageFeatureBridge?
     private let navigationShellGateway: NavigationShellGateway?
     private let vendorProfileGateway: VendorProfileGateway?
+    private let vendorRuntimeGateway: VendorRuntimeGateway?
     private let vendorSummaryGateway: VendorSummaryGateway?
     private let vendorStatementGateway: VendorStatementGateway?
     private let vendorPayoutGateway: VendorPayoutGateway?
     private let vendorTransactionGateway: VendorTransactionGateway?
 
-    public init(authFeatureBridge: AuthFeatureBridge? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, navigationShellGateway: NavigationShellGateway? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil) {
+    public init(authFeatureBridge: AuthFeatureBridge? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, navigationShellGateway: NavigationShellGateway? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorRuntimeGateway: VendorRuntimeGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil) {
         self.authFeatureBridge = authFeatureBridge
         self.attachmentFeatureBridge = attachmentFeatureBridge
         self.catalogFeatureBridge = catalogFeatureBridge
         self.pageFeatureBridge = pageFeatureBridge
         self.navigationShellGateway = navigationShellGateway
         self.vendorProfileGateway = vendorProfileGateway
+        self.vendorRuntimeGateway = vendorRuntimeGateway
         self.vendorSummaryGateway = vendorSummaryGateway
         self.vendorStatementGateway = vendorStatementGateway
         self.vendorPayoutGateway = vendorPayoutGateway
@@ -38,6 +40,7 @@ public struct MobilingAppShell: View {
                     pageFeatureBridge: pageFeatureBridge,
                     vendorId: activeVendorId,
                     vendorProfileGateway: vendorProfileGateway,
+                    vendorRuntimeGateway: vendorRuntimeGateway,
                     vendorSummaryGateway: vendorSummaryGateway,
                     vendorStatementGateway: vendorStatementGateway,
                     vendorPayoutGateway: vendorPayoutGateway,

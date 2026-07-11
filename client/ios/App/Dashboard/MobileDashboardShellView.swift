@@ -7,6 +7,7 @@ public struct MobileDashboardShellView: View {
     private let pageFeatureBridge: PageFeatureBridge?
     private let vendorId: String?
     private let vendorProfileGateway: VendorProfileGateway?
+    private let vendorRuntimeGateway: VendorRuntimeGateway?
     private let vendorSummaryGateway: VendorSummaryGateway?
     private let vendorStatementGateway: VendorStatementGateway?
     private let vendorPayoutGateway: VendorPayoutGateway?
@@ -19,13 +20,14 @@ public struct MobileDashboardShellView: View {
     @State private var accountOpen: Bool = false
     @State private var shell: MobileNavigationShellScreenContract = MobileDashboardShellView.fallbackShell()
 
-    public init(navigationShellGateway: NavigationShellGateway? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, vendorId: String? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil, onSignOut: @escaping () -> Void) {
+    public init(navigationShellGateway: NavigationShellGateway? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, vendorId: String? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorRuntimeGateway: VendorRuntimeGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil, onSignOut: @escaping () -> Void) {
         self.navigationShellGateway = navigationShellGateway
         self.attachmentFeatureBridge = attachmentFeatureBridge
         self.catalogFeatureBridge = catalogFeatureBridge
         self.pageFeatureBridge = pageFeatureBridge
         self.vendorId = vendorId
         self.vendorProfileGateway = vendorProfileGateway
+        self.vendorRuntimeGateway = vendorRuntimeGateway
         self.vendorSummaryGateway = vendorSummaryGateway
         self.vendorStatementGateway = vendorStatementGateway
         self.vendorPayoutGateway = vendorPayoutGateway
@@ -48,6 +50,9 @@ public struct MobileDashboardShellView: View {
                         .toolbar { accountToolbar }
                 } else if vendorContentRoute == "vendor/summary" {
                     MobileVendorSummaryView(vendorId: vendorId, vendorSummaryGateway: vendorSummaryGateway)
+                        .toolbar { accountToolbar }
+                } else if vendorContentRoute == "vendor/runtime" {
+                    MobileVendorRuntimeView(vendorId: vendorId, vendorRuntimeGateway: vendorRuntimeGateway)
                         .toolbar { accountToolbar }
                 } else if vendorContentRoute == "vendor/statement" {
                     MobileVendorStatementView(vendorId: vendorId, vendorStatementGateway: vendorStatementGateway)
@@ -268,6 +273,7 @@ public struct MobileDashboardShellView: View {
                 item("vendor_overview", "My Vendor", "store", true, "vendor"),
                 item("vendor_profile", "My Profile", "person", true, "vendor/profile"),
                 item("vendor_summary", "Summary", "summary", true, "vendor/summary"),
+                item("vendor_runtime", "Runtime", "summary", true, "vendor/runtime"),
                 item("vendor_statement", "Statement", "statement", true, "vendor/statement"),
                 item("vendor_payout", "Payout", "payout", true, "vendor/payout"),
                 item("vendor_transaction", "Transaction", "receipt", true, "vendor/transaction"),

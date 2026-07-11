@@ -362,6 +362,17 @@
     },
     {
       "method": "GET",
+      "path": "/vendor/runtime/:vendorId",
+      "owner": "Vendoring",
+      "routeFile": "src/routes/vendor/runtime.ts",
+      "routeClass": "screen",
+      "screen": "vendor.runtime",
+      "responseSchema": "MobileVendorRuntimePayload",
+      "contractFile": "src/contract/vendor/runtime.ts",
+      "fixture": "fixture/mobile/vendor/runtime.success.json"
+    },
+    {
+      "method": "GET",
       "path": "/vendor/statement/:vendorId",
       "owner": "Vendoring",
       "routeFile": "src/routes/vendor/statement.ts",

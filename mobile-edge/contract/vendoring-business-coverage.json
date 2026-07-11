@@ -28,9 +28,9 @@
     "rule": "Capabilities marked covered must have concrete mobile-edge, Android, iOS, and navigation evidence. Capabilities not covered must have an explicit nextIteration or exclusion reason."
   },
   "summary": {
-    "covered": 7,
+    "covered": 8,
     "partial": 5,
-    "missing": 7,
+    "missing": 6,
     "operatorOnly": 5,
     "externalOwner": 5
   },
@@ -191,16 +191,18 @@
     {
       "key": "vendor.runtime.finance_status_integration",
       "label": "Runtime finance, status, and external integration",
-      "status": "missing",
+      "status": "covered",
       "vendoringRoute": "GET /api/vendor/runtime/finance/show/{vendorId}; GET /api/vendor/runtime/status/show/{vendorId}; GET /api/vendor/runtime/integration/show/{vendorId}",
-      "mobileRole": "vendor_self_service",
-      "nextIteration": "M20.3-runtime-dashboard",
-      "missingEvidence": [
-        "mobileEdgeRoutes",
-        "Android runtime dashboard",
-        "iOS runtime dashboard",
-        "alert/readiness UI"
-      ]
+      "mobileEdgeRoute": "GET /vendor/runtime/:vendorId",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/runtime.ts",
+      "androidGateway": "client/android/Data/Vendor/Runtime/VendorHttpRuntimeGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Runtime/VendorLoadRuntimeUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobileRuntimeScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Runtime/HttpVendorRuntimeGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Runtime/LoadVendorRuntimeUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorRuntimeView.swift",
+      "navigationRoute": "vendor/runtime",
+      "mobileRole": "vendor_self_service"
     },
     {
       "key": "vendor.attachment.generic_handoff",

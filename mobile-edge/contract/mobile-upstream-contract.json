@@ -181,6 +181,12 @@
     },
     {
       "owner": "Vendoring",
+      "mobileRoute": "GET /vendor/runtime/:vendorId",
+      "upstreamRoute": "GET /api/vendor/runtime/finance/show/{vendorId}; GET /api/vendor/runtime/status/show/{vendorId}; GET /api/vendor/runtime/integration/show/{vendorId}",
+      "status": "declared-in-app"
+    },
+    {
+      "owner": "Vendoring",
       "mobileRoute": "GET /vendor/statement/:vendorId",
       "upstreamRoute": "GET /api/vendor/statement/show/{vendorId}",
       "status": "declared-in-app"

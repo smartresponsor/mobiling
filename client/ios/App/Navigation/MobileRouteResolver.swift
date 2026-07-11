@@ -19,6 +19,7 @@ public enum MobileRouteResolver {
         case "vendor": return .vendor
         case "vendor/profile": return .vendorProfile
         case "vendor/summary": return .vendorSummary
+        case "vendor/runtime": return .vendorRuntime
         case "vendor/statement": return .vendorStatement
         case "vendor/payout": return .vendorPayout
         case "vendor/transaction": return .vendorTransaction
@@ -57,6 +58,7 @@ public enum MobileRouteResolver {
              .vendor,
              .vendorProfile,
              .vendorSummary,
+             .vendorRuntime,
              .vendorStatement,
              .vendorPayout,
              .vendorTransaction,

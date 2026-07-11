@@ -21,6 +21,7 @@ object MobileRouteResolver {
             route == "vendor" -> MobileRoute.Vendor.Overview
             route == "vendor/profile" -> MobileRoute.Vendor.Profile
             route == "vendor/summary" -> MobileRoute.Vendor.Summary
+            route == "vendor/runtime" -> MobileRoute.Vendor.Runtime
             route == "vendor/statement" -> MobileRoute.Vendor.Statement
             route == "vendor/payout" -> MobileRoute.Vendor.Payout
             route == "vendor/transaction" -> MobileRoute.Vendor.Transaction
@@ -64,6 +65,7 @@ object MobileRouteResolver {
         MobileRoute.Vendor.Overview,
         MobileRoute.Vendor.Profile,
         MobileRoute.Vendor.Summary,
+        MobileRoute.Vendor.Runtime,
         MobileRoute.Vendor.Statement,
         MobileRoute.Vendor.Payout,
         MobileRoute.Vendor.Transaction,
