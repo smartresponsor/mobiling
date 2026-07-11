@@ -9,5 +9,6 @@ local.properties
 *.keystore
 *.jks
 mobile-edge/var/
+mobile-edge/.console-mcp/
 .codebase-memory/
 .mobile-cookie.txt
