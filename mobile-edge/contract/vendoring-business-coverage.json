@@ -32,7 +32,7 @@
     "partial": 5,
     "missing": 6,
     "operatorOnly": 5,
-    "externalOwner": 5
+    "externalOwner": 7
   },
   "capabilities": [
     {
@@ -135,18 +135,37 @@
       "mobileRole": "vendor_self_service"
     },
     {
-      "key": "vendor.payout.calculate_request",
-      "label": "Payout calculate and request",
+      "key": "vendor.payout.readiness_request_handoff",
+      "label": "Vendor payout readiness and request handoff",
       "status": "missing",
-      "vendoringRoute": "POST /my/vendor/payout/calculate",
+      "vendoringRoute": "GET /api/vendor/payout/show/{vendorId}; POST /my/vendor/payout/request",
       "mobileRole": "vendor_self_service",
-      "nextIteration": "M20.4-payout-account-calculate",
+      "nextIteration": "M20.4-vendor-payout-readiness-handoff",
+      "boundaryRule": "Vendoring may expose vendor-facing payout readiness, preferences summary, payable projection, and request intent only. It must not own external account tokenization, payout calculation, execution, settlement, or provider state.",
       "missingEvidence": [
-        "mobileEdgeRoute",
-        "payout account edit screen",
-        "calculate action",
-        "request action"
+        "mobileEdgeRoute for request handoff",
+        "Android readiness/request screen",
+        "iOS readiness/request screen",
+        "Paying handoff contract"
       ]
+    },
+    {
+      "key": "paying.payout.account_tokenization",
+      "label": "Payout account tokenization and external account management",
+      "status": "external_owner",
+      "upstreamOwner": "Paying",
+      "mobileRole": "vendor_self_service_or_admin",
+      "nextIteration": "M20.paying-payout-account-bridge",
+      "exclusionReason": "External payout account capture, tokenization, provider validation, and rails-specific account lifecycle belong to Paying, not Vendoring. Mobiling may link or hand off to Paying-owned mobile surfaces."
+    },
+    {
+      "key": "paying.payout.calculate_execute",
+      "label": "Payout calculation, execution, settlement, and provider status",
+      "status": "external_owner",
+      "upstreamOwner": "Paying",
+      "mobileRole": "operator_or_vendor_self_service_when_policy_allows",
+      "nextIteration": "M20.paying-payout-execution-bridge",
+      "exclusionReason": "Payout calculation, fee/rail rules, payout creation, approval, execution, settlement, and provider status are Paying responsibilities. Vendoring may only expose vendor-facing readiness and request intent."
     },
     {
       "key": "vendor.payout.approve_pay",
