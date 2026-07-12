@@ -187,6 +187,14 @@ public enum HttpCartGatewayError: LocalizedError {
         return nil
     }
 
+    public var fieldErrors: [String: [String]] {
+        if case .requestFailed(_, _, _, let fieldErrors) = self { return fieldErrors }
+        return [:]
+    }
+
+    public var isConflict: Bool { status == 409 }
+    public var isUnavailable: Bool { status == 503 }
+
     public var errorDescription: String? {
         switch self {
         case .invalidUrl: return "Cart URL is invalid."

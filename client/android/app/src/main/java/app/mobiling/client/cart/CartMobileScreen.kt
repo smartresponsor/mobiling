@@ -30,6 +30,7 @@ fun CartMobileScreen(
 ) {
     var cart by remember { mutableStateOf<CartMobilePayload?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var gatewayError by remember { mutableStateOf<CartGatewayException?>(null) }
     var busy by remember { mutableStateOf(false) }
     var checkoutStatus by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -41,7 +42,9 @@ fun CartMobileScreen(
             try {
                 cart = operation()
                 error = null
+                gatewayError = null
             } catch (exception: Exception) {
+                gatewayError = exception as? CartGatewayException
                 error = cartErrorMessage(exception)
             } finally {
                 busy = false
@@ -61,6 +64,11 @@ fun CartMobileScreen(
     ) {
         Text("Cart", fontWeight = FontWeight.Bold)
         Text(error ?: checkoutStatus ?: "Current cart status: ${cart?.status ?: if (busy) "loading" else "not loaded"}")
+        if (!busy && (gatewayError?.isConflict == true || gatewayError?.isUnavailable == true)) {
+            Button(onClick = { refresh() }) {
+                Text(if (gatewayError?.isConflict == true) "Reload latest cart" else "Retry cart")
+            }
+        }
 
         if (!busy && cart?.items.orEmpty().isEmpty()) {
             Text("Your cart is empty.")
@@ -129,7 +137,13 @@ fun CartMobileScreen(
 }
 
 private fun cartErrorMessage(exception: Exception): String = when (exception) {
-    is CartGatewayException -> "${exception.code}: ${exception.message}"
+    is CartGatewayException -> buildString {
+        append("${exception.code}: ${exception.message}")
+        val details = exception.fieldErrors.entries.flatMap { (field, messages) ->
+            messages.map { message -> "$field: $message" }
+        }
+        if (details.isNotEmpty()) append("\n${details.joinToString("\n")}")
+    }
     else -> exception.message ?: "Cart is unavailable."
 }
 

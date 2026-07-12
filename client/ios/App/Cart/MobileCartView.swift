@@ -6,6 +6,7 @@ public struct MobileCartView: View {
 
     @State private var cart: CartPayload?
     @State private var errorText: String?
+    @State private var gatewayError: HttpCartGatewayError?
     @State private var checkoutText: String?
     @State private var isBusy = false
 
@@ -23,6 +24,12 @@ public struct MobileCartView: View {
                 Text(statusText)
                     .font(.footnote)
                     .foregroundColor(errorText == nil ? Color.secondary : Color.red)
+                if gatewayError?.isConflict == true || gatewayError?.isUnavailable == true {
+                    Button(gatewayError?.isConflict == true ? "Reload latest cart" : "Retry cart") {
+                        load()
+                    }
+                    .disabled(isBusy)
+                }
             }
 
             Section("Items") {
@@ -126,8 +133,10 @@ public struct MobileCartView: View {
         do {
             cart = try await cartFeatureBridge.current()
             errorText = nil
+            gatewayError = nil
         } catch {
-            errorText = error.localizedDescription
+            gatewayError = error as? HttpCartGatewayError
+            errorText = cartErrorText(error)
         }
         isBusy = false
     }
@@ -142,9 +151,11 @@ public struct MobileCartView: View {
                     cart = payload
                 }
                 errorText = nil
+                gatewayError = nil
                 checkoutText = nil
             } catch {
-                errorText = error.localizedDescription
+                gatewayError = error as? HttpCartGatewayError
+                errorText = cartErrorText(error)
             }
             isBusy = false
         }
@@ -159,12 +170,25 @@ public struct MobileCartView: View {
                 let handoff = try await cartFeatureBridge.checkoutHandoff()
                 checkoutText = "Checkout \(handoff.status): \(handoff.handoffId)"
                 errorText = nil
+                gatewayError = nil
                 onCheckoutPrepared(handoff.handoffId)
             } catch {
-                errorText = error.localizedDescription
+                gatewayError = error as? HttpCartGatewayError
+                errorText = cartErrorText(error)
             }
             isBusy = false
         }
+    }
+
+    private func cartErrorText(_ error: Error) -> String {
+        guard let gatewayError = error as? HttpCartGatewayError else {
+            return error.localizedDescription
+        }
+
+        let details = gatewayError.fieldErrors
+            .flatMap { (field, messages) in messages.map { "\(field): \($0)" } }
+            .sorted()
+        return ([gatewayError.localizedDescription] + details).joined(separator: "\n")
     }
 
     private func money(_ amountMinor: Int64, _ currencyCode: String) -> String {
