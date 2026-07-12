@@ -280,7 +280,7 @@ Completed:
 Open:
 
 - Catalog-to-Cart actions on Android and iOS.
-- Guest-to-owner merge integration with the authentication lifecycle.
+- Guest-to-owner merge is blocked on an explicit host contract: after Accessing authenticates, Carting must accept the guest `X-Cart-Token` plus authenticated owner context through a host-owned merge endpoint or automatic session hook; current mobile auth bridges expose no post-auth merge callback and Carting exposes no merge route.
 - External checkout URL/deep-link navigation remains blocked because current Carting returns only `handoffReference`; native Android/iOS handoff-result routes and result screens are implemented.
 - Extended structured error UX remains open, but Android/iOS gateways now preserve stable error code, HTTP status, message, and field errors.
 - Extended runtime fixtures/tests for error normalization and malformed payload handling; surface, mutation, handoff, and fallback normalization are now release-gated.

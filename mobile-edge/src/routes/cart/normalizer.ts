@@ -71,6 +71,32 @@ export function normalizeCart(body: unknown): Record<string, unknown> {
   };
 }
 
+export function normalizeCartError(body: unknown): { code: string; message: string; fieldErrors?: Record<string, string[]> } {
+  if (isRecord(body) && "string" === typeof body.code && "string" === typeof body.message) {
+    const fieldErrors = isRecord(body.fieldErrors)
+      ? Object.fromEntries(
+          Object.entries(body.fieldErrors).flatMap(([field, messages]) =>
+            Array.isArray(messages)
+              ? [[field, messages.filter((message): message is string => "string" === typeof message && "" !== message.trim())]]
+              : [],
+          ),
+        )
+      : undefined;
+
+    return {
+      code: body.code,
+      message: body.message,
+      ...(fieldErrors && 0 < Object.keys(fieldErrors).length ? { fieldErrors } : {}),
+    };
+  }
+
+  if (isRecord(body) && "string" === typeof body.error) {
+    return { code: body.error, message: body.error.replace(/_/g, " ") };
+  }
+
+  return { code: "carting_api_error", message: "Carting API returned an unexpected response." };
+}
+
 export function normalizeCheckoutHandoff(body: unknown, fallbackCartToken: string | null): Record<string, unknown> {
   const root = cartPayload(body);
 

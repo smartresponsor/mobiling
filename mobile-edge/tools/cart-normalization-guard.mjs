@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { normalizeCart, normalizeCheckoutHandoff } from "../dist/routes/cart/normalizer.js";
+import { normalizeCart, normalizeCartError, normalizeCheckoutHandoff } from "../dist/routes/cart/normalizer.js";
 
 const summary = {
   cartToken: "cart-token-1",
@@ -59,4 +59,21 @@ const unavailable = normalizeCart(null);
 assert.equal(unavailable.cartToken, "cart-unavailable");
 assert.deepEqual(unavailable.items, []);
 
-console.log("Cart normalization guard passed: surface, mutation, handoff, and fallback payloads.");
+assert.deepEqual(
+  normalizeCartError({ code: "cart_conflict", message: "Cart changed.", fieldErrors: { quantity: ["Reload required.", ""] } }),
+  { code: "cart_conflict", message: "Cart changed.", fieldErrors: { quantity: ["Reload required."] } },
+);
+assert.deepEqual(
+  normalizeCartError({ code: "cart_validation_failed", message: "Quantity is invalid.", fieldErrors: { quantity: ["Must be at least 1."] } }),
+  { code: "cart_validation_failed", message: "Quantity is invalid.", fieldErrors: { quantity: ["Must be at least 1."] } },
+);
+assert.deepEqual(
+  normalizeCartError({ error: "carting_api_unavailable" }),
+  { code: "carting_api_unavailable", message: "carting api unavailable" },
+);
+assert.deepEqual(
+  normalizeCartError("malformed"),
+  { code: "carting_api_error", message: "Carting API returned an unexpected response." },
+);
+
+console.log("Cart normalization guard passed: surface, mutation, handoff, errors, and fallback payloads.");
