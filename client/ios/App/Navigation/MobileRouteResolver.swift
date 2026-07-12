@@ -69,7 +69,10 @@ public enum MobileRouteResolver {
              .page,
              .pageView,
              .pageRevision,
-             .attachment:
+             .attachment,
+             .cart,
+             .cartCheckout,
+             .cartCheckoutResult:
             return true
         default:
             return false

@@ -23,6 +23,7 @@ let package = Package(
         "App/Attachment",
         "App/Auth",
         "App/Catalog",
+        "App/Cart",
         "App/Dashboard",
         "App/Navigation",
         "App/Page",

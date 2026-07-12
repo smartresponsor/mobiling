@@ -2,6 +2,8 @@ import SwiftUI
 import MobileClient
 
 struct ContentView: View {
+    private let cartGateway = HttpCartGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
+
     var body: some View {
         MobilingAppShell(
             authFeatureBridge: AuthFeatureBridge(
@@ -14,6 +16,11 @@ struct ContentView: View {
             catalogFeatureBridge: CatalogFeatureBridge(
                 browseGateway: HttpCatalogGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                 detailGateway: HttpCatalogGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
+            ),
+            cartFeatureBridge: CartFeatureBridge(
+                reader: cartGateway,
+                writer: cartGateway,
+                checkoutGateway: cartGateway
             ),
             pageFeatureBridge: PageFeatureBridge(
                 gateway: HttpPageGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)

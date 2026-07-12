@@ -4,6 +4,7 @@ public struct MobileDashboardShellView: View {
     private let navigationShellGateway: NavigationShellGateway?
     private let attachmentFeatureBridge: AttachmentFeatureBridge?
     private let catalogFeatureBridge: CatalogFeatureBridge?
+    private let cartFeatureBridge: CartFeatureBridge?
     private let pageFeatureBridge: PageFeatureBridge?
     private let vendorId: String?
     private let vendorProfileGateway: VendorProfileGateway?
@@ -20,10 +21,11 @@ public struct MobileDashboardShellView: View {
     @State private var accountOpen: Bool = false
     @State private var shell: MobileNavigationShellScreenContract = MobileDashboardShellView.fallbackShell()
 
-    public init(navigationShellGateway: NavigationShellGateway? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, vendorId: String? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorRuntimeGateway: VendorRuntimeGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil, onSignOut: @escaping () -> Void) {
+    public init(navigationShellGateway: NavigationShellGateway? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, cartFeatureBridge: CartFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, vendorId: String? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorRuntimeGateway: VendorRuntimeGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil, onSignOut: @escaping () -> Void) {
         self.navigationShellGateway = navigationShellGateway
         self.attachmentFeatureBridge = attachmentFeatureBridge
         self.catalogFeatureBridge = catalogFeatureBridge
+        self.cartFeatureBridge = cartFeatureBridge
         self.pageFeatureBridge = pageFeatureBridge
         self.vendorId = vendorId
         self.vendorProfileGateway = vendorProfileGateway
@@ -84,6 +86,20 @@ public struct MobileDashboardShellView: View {
                 } else if moreContentRoute.hasPrefix("catalog/node/") {
                     MobileCatalogView(catalogFeatureBridge: catalogFeatureBridge, catalogNodeId: String(moreContentRoute.dropFirst("catalog/node/".count)))
                         .toolbar { accountToolbar }
+                } else if moreContentRoute == "cart" || moreContentRoute == "cart/checkout" {
+                    MobileCartView(
+                        cartFeatureBridge: cartFeatureBridge,
+                        onCheckoutPrepared: { handoffId in
+                            moreContentRoute = "cart/checkout/result/\(handoffId)"
+                        }
+                    )
+                    .toolbar { accountToolbar }
+                } else if moreContentRoute.hasPrefix("cart/checkout/result/") {
+                    MobileCartCheckoutResultView(
+                        handoffId: String(moreContentRoute.dropFirst("cart/checkout/result/".count)),
+                        onReturnToCart: { moreContentRoute = "cart" }
+                    )
+                    .toolbar { accountToolbar }
                 } else if moreContentRoute == "page" {
                     MobilePageView(pageFeatureBridge: pageFeatureBridge)
                         .toolbar { accountToolbar }
@@ -212,7 +228,7 @@ public struct MobileDashboardShellView: View {
             vendorContentRoute = "vendor"
         }
 
-        if route.hasPrefix("catalog") || route.hasPrefix("page") {
+        if route.hasPrefix("catalog") || route.hasPrefix("page") || route == "cart" {
             moreContentRoute = route
             selectedRoute = "more"
             accountOpen = false
@@ -231,6 +247,7 @@ public struct MobileDashboardShellView: View {
         case "attachment": return "paperclip"
         case "message": return "message"
         case "catalog": return "bag"
+        case "cart": return "cart"
         case "page": return "doc.text"
         case "key": return "key"
         case "logout": return "rectangle.portrait.and.arrow.right"
@@ -264,7 +281,8 @@ public struct MobileDashboardShellView: View {
             moreDrawer: [
                 item("dashboard", "Dashboard", "dashboard", true, "dashboard"),
                 item("vendor", "Vendor", "store", true, "vendor"),
-                item("catalog", "Catalog", "catalog", true, "catalog"),
+                item("catalog", "Catalog", "catalog", false, "catalog"),
+                item("cart", "Cart", "cart", false, "cart"),
                 item("page", "Pages", "page", true, "page"),
                 item("message", "Message", "message", false, "message"),
                 item("attachment", "Attachment", "attachment", true, "attachment"),
