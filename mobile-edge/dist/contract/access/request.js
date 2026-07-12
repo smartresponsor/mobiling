@@ -22,13 +22,34 @@ export const mobileAccessRegisterRequest = {
         },
     },
 };
+export const mobileAccessRefreshRequest = {
+    body: {
+        type: "object",
+        additionalProperties: false,
+        required: ["refreshToken"],
+        properties: {
+            refreshToken: stringField(32),
+        },
+    },
+};
+export const mobileAccessPendingRequest = {
+    body: {
+        type: "object",
+        additionalProperties: false,
+        required: ["pendingToken"],
+        properties: {
+            pendingToken: stringField(32),
+        },
+    },
+};
 export const mobileAccessVerificationConfirmRequest = {
     body: {
         type: "object",
         additionalProperties: false,
-        required: ["code"],
+        required: ["code", "pendingToken"],
         properties: {
             code: stringField(1),
+            pendingToken: stringField(32),
         },
     },
 };
@@ -36,9 +57,10 @@ export const mobileAccessSecondFactorVerifyRequest = {
     body: {
         type: "object",
         additionalProperties: false,
-        required: ["code"],
+        required: ["code", "pendingToken"],
         properties: {
             code: stringField(1),
+            pendingToken: stringField(32),
         },
     },
 };

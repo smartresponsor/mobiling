@@ -27,7 +27,7 @@ Native Android/iOS client
 
 mobile-edge owns:
 
-- session/header forwarding for mobile transport;
+- bearer, refresh-token, pending-token, and compatibility cookie/header forwarding for mobile transport;
 - screen-ready response shape;
 - upstream response normalization;
 - mobile-specific fixtures and contract checks;
@@ -68,6 +68,7 @@ Every mobile route must be represented in all required layers:
 |---|---|---|---|---|
 | POST | `/access/signin` | Accessing | transport | - |
 | POST | `/access/register` | Accessing | transport | - |
+| POST | `/access/refresh` | Accessing | transport | - |
 | POST | `/access/logout` | Accessing | transport | - |
 | GET | `/access/session` | Accessing | transport | - |
 | POST | `/access/verification/resend` | Accessing | transport | - |

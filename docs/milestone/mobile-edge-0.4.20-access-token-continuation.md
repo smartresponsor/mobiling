@@ -1,0 +1,21 @@
+# Mobile Edge 0.4.20 Access Token Continuation
+
+- Purpose: align mobile-edge with the Accessing-owned opaque mobile session and one-time continuation contract.
+- Added `POST /access/refresh` for Accessing-owned refresh-token rotation.
+- Mobile session responses now preserve:
+  - `accessToken`
+  - `refreshToken`
+  - `expiresAt`
+  - `pendingToken`
+- Registration and second-factor sign-in return Accessing-issued pending tokens without creating mobile-edge auth state.
+- Verification resend, verification confirm, second-factor challenge, and second-factor verify forward the pending token in their JSON body.
+- Successful verification and second-factor completion may return HTTP 200 with a full Accessing-issued access/refresh pair.
+- `X-Device-Name`, bearer authorization, and compatibility cookies are forwarded to Accessing.
+- mobile-edge remains a BFF only:
+  - it does not mint credentials;
+  - it does not persist auth state;
+  - it does not validate verification or second-factor codes;
+  - it does not own refresh rotation or replay detection.
+- Source verification: `npm run typecheck`.
+- Contract verification: `npm run test` completed successfully with 46 declared routes.
+- Build note: unrelated dirty cart/vendor `dist` artifacts were not included in this milestone.

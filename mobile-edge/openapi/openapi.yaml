@@ -29,7 +29,7 @@ paths:
   /access/signin:
     post:
       summary: Proxy mobile access sign in to Accessing
-      description: Accessing owns authentication and session transport; mobile-edge forwards request credentials and passes Accessing response cookies back to the mobile client without minting mobile tokens.
+      description: Accessing owns authentication and opaque mobile session tokens; mobile-edge forwards credentials and returns Accessing-issued access, refresh, expiry, or pending-token state without minting credentials locally.
       requestBody:
         required: true
         content:
@@ -70,7 +70,7 @@ paths:
   /access/register:
     post:
       summary: Proxy mobile access registration to Accessing
-      description: Accessing owns registration-side session transport; mobile-edge passes Accessing response cookies back to the mobile client without minting mobile tokens.
+      description: Accessing owns registration and one-time verification continuation state; mobile-edge returns the Accessing-issued pending token and expiry without creating local auth state.
       requestBody:
         required: true
         content:
@@ -86,6 +86,35 @@ paths:
                 $ref: '#/components/schemas/MobileAccessSessionPayload'
         '409':
           description: Registration conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileAccessErrorPayload'
+        '503':
+          description: Accessing API unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileAccessErrorPayload'
+  /access/refresh:
+    post:
+      summary: Rotate the Accessing-owned opaque mobile refresh token
+      description: mobile-edge forwards the opaque refresh token to Accessing and returns the rotated access and refresh token pair without minting credentials locally.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileAccessRefreshRequest'
+      responses:
+        '200':
+          description: Accessing rotated the mobile session tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileAccessSessionPayload'
+        '401':
+          description: Refresh token invalid, expired, or reused
           content:
             application/json:
               schema:
@@ -669,6 +698,18 @@ components:
         displayName: { type: string, minLength: 1 }
         email: { type: string, minLength: 3 }
         password: { type: string, minLength: 8 }
+    MobileAccessRefreshRequest:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, minLength: 32 }
+    MobileAccessPendingRequest:
+      type: object
+      additionalProperties: false
+      required: [pendingToken]
+      properties:
+        pendingToken: { type: string, minLength: 32 }
     MobileAccessRecoveryRequest:
       type: object
       additionalProperties: false
@@ -701,13 +742,17 @@ components:
     MobileAccessSessionPayload:
       type: object
       additionalProperties: false
-      required: [status, identity, requiresVerification, requiresSecondFactor]
+      required: [status, identity, accessToken, refreshToken, expiresAt, pendingToken, requiresVerification, requiresSecondFactor]
       properties:
         status: { type: string }
         identity:
           anyOf:
             - { $ref: '#/components/schemas/MobileAccessIdentityPayload' }
             - { type: 'null' }
+        accessToken: { anyOf: [{ type: string, minLength: 32 }, { type: 'null' }] }
+        refreshToken: { anyOf: [{ type: string, minLength: 32 }, { type: 'null' }] }
+        expiresAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        pendingToken: { anyOf: [{ type: string, minLength: 32 }, { type: 'null' }] }
         requiresVerification: { type: boolean }
         requiresSecondFactor: { type: boolean }
     MobileAccessErrorPayload:

@@ -35,6 +35,14 @@
     },
     {
       "method": "POST",
+      "path": "/access/refresh",
+      "owner": "Accessing",
+      "routeFile": "src/routes/access/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileAccessSessionPayload"
+    },
+    {
+      "method": "POST",
       "path": "/access/logout",
       "owner": "Accessing",
       "routeFile": "src/routes/access/mobile.ts",

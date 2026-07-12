@@ -1,8 +1,10 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { mobileAccessErrorPayload } from "../../contract/access/error.js";
 import {
+  mobileAccessPendingRequest,
   mobileAccessRecoveryRequest,
   mobileAccessRecoveryResetRequest,
+  mobileAccessRefreshRequest,
   mobileAccessRegisterRequest,
   mobileAccessSecondFactorVerifyRequest,
   mobileAccessSignInRequest,
@@ -21,6 +23,7 @@ function forwardedHeaders(request: { headers: Record<string, unknown> }): Record
   const headers: Record<string, string> = {};
   const cookie = request.headers.cookie;
   const authorization = request.headers.authorization;
+  const deviceName = request.headers["x-device-name"];
 
   if ("string" === typeof cookie && "" !== cookie.trim()) {
     headers.cookie = cookie.trim();
@@ -28,6 +31,10 @@ function forwardedHeaders(request: { headers: Record<string, unknown> }): Record
 
   if ("string" === typeof authorization && "" !== authorization.trim()) {
     headers.authorization = authorization.trim();
+  }
+
+  if ("string" === typeof deviceName && "" !== deviceName.trim()) {
+    headers["x-device-name"] = deviceName.trim();
   }
 
   return headers;
@@ -101,6 +108,10 @@ function normalizeSessionPayload(body: unknown): AccessingApiSessionPayload {
     return {
       status: "unauthenticated",
       identity: null,
+      accessToken: null,
+      refreshToken: null,
+      expiresAt: null,
+      pendingToken: null,
       requiresVerification: false,
       requiresSecondFactor: false,
     };
@@ -109,6 +120,10 @@ function normalizeSessionPayload(body: unknown): AccessingApiSessionPayload {
   return {
     status: "string" === typeof body.status && "" !== body.status.trim() ? body.status.trim() : "unauthenticated",
     identity: normalizeIdentity(body.identity),
+    accessToken: stringValue(body.accessToken),
+    refreshToken: stringValue(body.refreshToken),
+    expiresAt: stringValue(body.expiresAt),
+    pendingToken: stringValue(body.pendingToken),
     requiresVerification: Boolean(body.requiresVerification),
     requiresSecondFactor: Boolean(body.requiresSecondFactor),
   };
@@ -169,6 +184,16 @@ function mobileAccessRequestSchemas() {
         503: mobileAccessErrorPayload,
       },
     },
+    refresh: {
+      body: mobileAccessRefreshRequest.body,
+      response: {
+        200: mobileAccessSessionPayload,
+        401: mobileAccessErrorPayload,
+        422: mobileAccessErrorPayload,
+        500: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload,
+      },
+    },
     logout: {
       response: {
         200: mobileAccessSessionPayload,
@@ -184,6 +209,7 @@ function mobileAccessRequestSchemas() {
       },
     },
     verificationResend: {
+      body: mobileAccessPendingRequest.body,
       response: {
         202: mobileAccessSessionPayload,
         400: mobileAccessErrorPayload,
@@ -198,6 +224,7 @@ function mobileAccessRequestSchemas() {
     verificationConfirm: {
       body: mobileAccessVerificationConfirmRequest.body,
       response: {
+        200: mobileAccessSessionPayload,
         202: mobileAccessSessionPayload,
         400: mobileAccessErrorPayload,
         401: mobileAccessErrorPayload,
@@ -210,6 +237,7 @@ function mobileAccessRequestSchemas() {
       },
     },
     secondFactorChallenge: {
+      body: mobileAccessPendingRequest.body,
       response: {
         202: mobileAccessSessionPayload,
         400: mobileAccessErrorPayload,
@@ -224,6 +252,7 @@ function mobileAccessRequestSchemas() {
     secondFactorVerify: {
       body: mobileAccessSecondFactorVerifyRequest.body,
       response: {
+        200: mobileAccessSessionPayload,
         202: mobileAccessSessionPayload,
         400: mobileAccessErrorPayload,
         401: mobileAccessErrorPayload,
@@ -288,6 +317,17 @@ export default async function route(app: FastifyInstance): Promise<void> {
     return reply.code(result.status).send(proxyPayload(result.status, result.body));
   });
 
+  app.post("/access/refresh", { schema: schemas.refresh }, async (request, reply) => {
+    const body = request.body as { refreshToken: string };
+    const result = await accessingApiClient.refresh(
+      body,
+      forwardedHeaders(request as { headers: Record<string, unknown> }),
+    );
+
+    applySessionTransport(reply, result.responseCookie);
+    return reply.code(result.status).send(proxyPayload(result.status, result.body));
+  });
+
   app.post("/access/logout", { schema: schemas.logout }, async (request, reply) => {
     const result = await accessingApiClient.logout(forwardedHeaders(request as { headers: Record<string, unknown> }));
     applySessionTransport(reply, result.responseCookie);
@@ -301,15 +341,19 @@ export default async function route(app: FastifyInstance): Promise<void> {
   });
 
   app.post("/access/verification/resend", { schema: schemas.verificationResend }, async (request, reply) => {
-    const result = await accessingApiClient.resendVerification(forwardedHeaders(request as { headers: Record<string, unknown> }));
+    const body = request.body as { pendingToken: string };
+    const result = await accessingApiClient.resendVerification(
+      body,
+      forwardedHeaders(request as { headers: Record<string, unknown> }),
+    );
     applySessionTransport(reply, result.responseCookie);
     return reply.code(result.status).send(proxyPayload(result.status, result.body));
   });
 
   app.post("/access/verification/confirm", { schema: schemas.verificationConfirm }, async (request, reply) => {
-    const body = request.body as { code: string };
+    const body = request.body as { code: string; pendingToken: string };
     const result = await accessingApiClient.confirmVerification(
-      { code: body.code },
+      { code: body.code, pendingToken: body.pendingToken },
       forwardedHeaders(request as { headers: Record<string, unknown> }),
     );
 
@@ -318,15 +362,19 @@ export default async function route(app: FastifyInstance): Promise<void> {
   });
 
   app.post("/access/second-factor/challenge", { schema: schemas.secondFactorChallenge }, async (request, reply) => {
-    const result = await accessingApiClient.challengeSecondFactor(forwardedHeaders(request as { headers: Record<string, unknown> }));
+    const body = request.body as { pendingToken: string };
+    const result = await accessingApiClient.challengeSecondFactor(
+      body,
+      forwardedHeaders(request as { headers: Record<string, unknown> }),
+    );
     applySessionTransport(reply, result.responseCookie);
     return reply.code(result.status).send(proxyPayload(result.status, result.body));
   });
 
   app.post("/access/second-factor/verify", { schema: schemas.secondFactorVerify }, async (request, reply) => {
-    const body = request.body as { code: string };
+    const body = request.body as { code: string; pendingToken: string };
     const result = await accessingApiClient.verifySecondFactor(
-      { code: body.code },
+      { code: body.code, pendingToken: body.pendingToken },
       forwardedHeaders(request as { headers: Record<string, unknown> }),
     );
 

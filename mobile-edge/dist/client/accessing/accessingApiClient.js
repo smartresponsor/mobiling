@@ -18,20 +18,23 @@ export class AccessingApiClient {
     register(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/register", request, forwardedHeaders);
     }
+    refresh(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/refresh", request, forwardedHeaders);
+    }
     logout(forwardedHeaders = {}) {
         return this.request("POST", "/api/access/logout", null, forwardedHeaders);
     }
     session(forwardedHeaders = {}) {
         return this.request("GET", "/api/access/session", null, forwardedHeaders);
     }
-    resendVerification(forwardedHeaders = {}) {
-        return this.request("POST", "/api/access/verification/resend", null, forwardedHeaders);
+    resendVerification(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/verification/resend", request, forwardedHeaders);
     }
     confirmVerification(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/verification/confirm", request, forwardedHeaders);
     }
-    challengeSecondFactor(forwardedHeaders = {}) {
-        return this.request("POST", "/api/access/second-factor/challenge", null, forwardedHeaders);
+    challengeSecondFactor(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/second-factor/challenge", request, forwardedHeaders);
     }
     verifySecondFactor(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/second-factor/verify", request, forwardedHeaders);
