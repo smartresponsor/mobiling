@@ -14,6 +14,7 @@ import app.mobiling.client.catalog.CatalogFeatureBridge
 import app.mobiling.client.cart.CartFeatureBridge
 import app.mobiling.client.data.attachment.AttachmentHttpGateway
 import app.mobiling.client.data.auth.session.AccessHttpAuthSessionGateway
+import app.mobiling.client.data.auth.session.AccessSecureTokenStore
 import app.mobiling.client.data.catalog.CatalogHttpGateway
 import app.mobiling.client.data.cart.CartHttpGateway
 import app.mobiling.client.data.cart.DataStoreCartTokenStore
@@ -31,7 +32,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val accessAuthFeatureBridge = AccessAuthFeatureBridge(
-            AccessHttpAuthSessionGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
+            AccessHttpAuthSessionGateway(
+                baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl,
+                tokenStore = AccessSecureTokenStore(applicationContext),
+            ),
         )
         val cartGateway = CartHttpGateway(
             baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl,
