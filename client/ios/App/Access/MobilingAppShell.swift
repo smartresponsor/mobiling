@@ -82,13 +82,29 @@ public struct MobilingAppShell: View {
                 )
             case .verificationRequired:
                 VerificationRequiredView(
-                    onBack: { currentScreen = .signIn },
-                    onUseDifferentAccess: { clearAccessSession() }
+                    onUseDifferentAccess: { clearAccessSession() },
+                    onConfirmVerification: { request in
+                        guard let authFeatureBridge else { return nil }
+                        return try await authFeatureBridge.confirmVerification(request: request)
+                    },
+                    onResendVerification: {
+                        guard let authFeatureBridge else { return nil }
+                        return try await authFeatureBridge.resendVerification()
+                    },
+                    onAccessSession: { payload in applyAccessSession(payload) }
                 )
             case .secondFactorRequired:
                 SecondFactorRequiredView(
-                    onBack: { currentScreen = .signIn },
-                    onUseDifferentAccess: { clearAccessSession() }
+                    onUseDifferentAccess: { clearAccessSession() },
+                    onChallengeSecondFactor: {
+                        guard let authFeatureBridge else { return nil }
+                        return try await authFeatureBridge.challengeSecondFactor()
+                    },
+                    onVerifySecondFactor: { request in
+                        guard let authFeatureBridge else { return nil }
+                        return try await authFeatureBridge.verifySecondFactor(request: request)
+                    },
+                    onAccessSession: { payload in applyAccessSession(payload) }
                 )
             case .recoveryRequest:
                 RecoveryRequestView(
