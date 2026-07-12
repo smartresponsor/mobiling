@@ -118,6 +118,22 @@
     },
     {
       "method": "POST",
+      "path": "/cart/item/quantity/:itemId",
+      "owner": "Carting",
+      "routeFile": "src/routes/cart/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileCartPayload"
+    },
+    {
+      "method": "POST",
+      "path": "/cart/item/omit/:itemId",
+      "owner": "Carting",
+      "routeFile": "src/routes/cart/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileCartPayload"
+    },
+    {
+      "method": "POST",
       "path": "/cart/checkout-handoff",
       "owner": "Carting",
       "routeFile": "src/routes/cart/mobile.ts",

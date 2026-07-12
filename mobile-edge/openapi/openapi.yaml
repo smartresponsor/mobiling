@@ -233,6 +233,38 @@ paths:
         '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/MobileCartPayload' } } } }
         '422': { description: Invalid cart item payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
         '503': { description: Carting API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /cart/item/quantity/{itemId}:
+    post:
+      summary: Mobile cart item quantity change
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobileCartItemQuantityRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileCartPayload' } } } }
+        '404': { description: Cart item not found, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '409': { description: Cart state conflict, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '422': { description: Invalid quantity, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Carting API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /cart/item/omit/{itemId}:
+    post:
+      summary: Mobile cart item omission
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileCartPayload' } } } }
+        '404': { description: Cart item not found, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '409': { description: Cart state conflict, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Carting API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /cart/checkout-handoff:
     post:
       summary: Mobile cart checkout handoff
@@ -900,6 +932,12 @@ components:
         unitPriceMinor: { anyOf: [{ type: integer, minimum: 0 }, { type: 'null' }] }
         currencyCode: { anyOf: [{ type: string, minLength: 3 }, { type: 'null' }] }
         metadata: { type: object, additionalProperties: true }
+    MobileCartItemQuantityRequest:
+      type: object
+      additionalProperties: false
+      required: [quantity]
+      properties:
+        quantity: { type: integer, minimum: 1 }
     MobileCartCheckoutHandoffPayload:
       type: object
       additionalProperties: false

@@ -4,8 +4,10 @@ import { mobileAccessErrorPayload } from "../../contract/access/error.js";
 import {
   mobileCartCheckoutHandoffPayload,
   mobileCartItemMutationRequest,
+  mobileCartItemQuantityRequest,
   mobileCartPayload,
 } from "../../contract/cart/index.js";
+import { normalizeCart, normalizeCheckoutHandoff } from "./normalizer.js";
 
 const cartingApiClient = new CartingApiClient();
 
@@ -13,6 +15,7 @@ function forwardedHeaders(request: { headers: Record<string, unknown> }): Record
   const headers: Record<string, string> = {};
   const cookie = request.headers.cookie;
   const authorization = request.headers.authorization;
+  const cartToken = request.headers["x-cart-token"];
 
   if ("string" === typeof cookie && "" !== cookie.trim()) {
     headers.cookie = cookie.trim();
@@ -20,6 +23,10 @@ function forwardedHeaders(request: { headers: Record<string, unknown> }): Record
 
   if ("string" === typeof authorization && "" !== authorization.trim()) {
     headers.authorization = authorization.trim();
+  }
+
+  if ("string" === typeof cartToken && "" !== cartToken.trim()) {
+    headers["x-cart-token"] = cartToken.trim();
   }
 
   return headers;
@@ -41,24 +48,6 @@ function stringValue(value: unknown): string | null {
   return null;
 }
 
-function integerValue(value: unknown, fallback = 0): number {
-  if ("number" === typeof value && Number.isFinite(value)) {
-    return Math.max(0, Math.round(value));
-  }
-
-  if ("string" === typeof value && "" !== value.trim()) {
-    const numeric = Number(value.trim());
-
-    return Number.isFinite(numeric) ? Math.max(0, Math.round(numeric)) : fallback;
-  }
-
-  return fallback;
-}
-
-function recordValue(value: unknown): Record<string, unknown> {
-  return isRecord(value) ? value : {};
-}
-
 function normalizeErrorPayload(body: unknown): CartingApiErrorPayload {
   if (isRecord(body) && "string" === typeof body.code && "string" === typeof body.message) {
     return { code: body.code, message: body.message };
@@ -69,66 +58,6 @@ function normalizeErrorPayload(body: unknown): CartingApiErrorPayload {
   }
 
   return { code: "carting_api_error", message: "Carting API returned an unexpected response." };
-}
-
-function cartPayload(body: unknown): Record<string, unknown> {
-  if (!isRecord(body)) {
-    return {};
-  }
-
-  return isRecord(body.data) ? body.data : body;
-}
-
-function normalizeCartItem(value: unknown): Record<string, unknown> {
-  const item = recordValue(value);
-  const quantity = Math.max(1, integerValue(item.quantity, 1));
-  const unitPriceMinor = integerValue(item.unitPriceMinor ?? item.unitPrice ?? item.priceMinor, 0);
-
-  return {
-    itemId: stringValue(item.itemId ?? item.id) ?? "",
-    offerReference: stringValue(item.offerReference ?? item.offerId ?? item.productId) ?? "",
-    title: stringValue(item.title ?? item.titleSnapshot ?? item.name) ?? "Cart item",
-    unitPriceMinor,
-    currencyCode: stringValue(item.currencyCode ?? item.currency) ?? "USD",
-    quantity,
-    lineTotalMinor: integerValue(item.lineTotalMinor ?? item.totalMinor, unitPriceMinor * quantity),
-    metadata: recordValue(item.metadata),
-  };
-}
-
-function normalizeCart(body: unknown): Record<string, unknown> {
-  const root = cartPayload(body);
-  const items = Array.isArray(root.items) ? root.items.map(normalizeCartItem) : [];
-  const subtotalMinor = integerValue(root.subtotalMinor ?? root.subtotal, items.reduce((sum, item) => sum + integerValue(item.lineTotalMinor), 0));
-
-  return {
-    cartId: stringValue(root.cartId ?? root.id),
-    cartToken: stringValue(root.cartToken ?? root.token) ?? "cart-unavailable",
-    ownerReference: stringValue(root.ownerReference ?? root.ownerId),
-    status: stringValue(root.status) ?? "active",
-    currencyCode: stringValue(root.currencyCode ?? root.currency) ?? "USD",
-    itemCount: integerValue(root.itemCount, items.length),
-    subtotalMinor,
-    totalMinor: integerValue(root.totalMinor ?? root.total, subtotalMinor),
-    items,
-    expiresAt: stringValue(root.expiresAt),
-    updatedAt: stringValue(root.updatedAt),
-    payload: root,
-  };
-}
-
-function normalizeCheckoutHandoff(body: unknown): Record<string, unknown> {
-  const root = cartPayload(body);
-
-  return {
-    cartId: stringValue(root.cartId ?? root.id),
-    cartToken: stringValue(root.cartToken ?? root.token) ?? "cart-unavailable",
-    handoffId: stringValue(root.handoffId ?? root.id) ?? "handoff-unavailable",
-    checkoutUrl: stringValue(root.checkoutUrl ?? root.url),
-    status: stringValue(root.status) ?? "prepared",
-    expiresAt: stringValue(root.expiresAt),
-    payload: root,
-  };
 }
 
 export default async function route(app: FastifyInstance): Promise<void> {
@@ -152,6 +81,28 @@ export default async function route(app: FastifyInstance): Promise<void> {
     return reply.code(201 === result.status ? 201 : 200).send(normalizeCart(result.body));
   });
 
+  app.post("/cart/item/quantity/:itemId", { schema: { body: mobileCartItemQuantityRequest, response: { 200: mobileCartPayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 409: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    const params = request.params as { itemId: string };
+    const result = await cartingApiClient.updateItem(params.itemId, request.body, forwardedHeaders(request as { headers: Record<string, unknown> }));
+
+    if (result.status < 200 || result.status >= 300) {
+      return reply.code(result.status).send(normalizeErrorPayload(result.body));
+    }
+
+    return reply.code(200).send(normalizeCart(result.body));
+  });
+
+  app.post("/cart/item/omit/:itemId", { schema: { response: { 200: mobileCartPayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 409: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    const params = request.params as { itemId: string };
+    const result = await cartingApiClient.removeItem(params.itemId, forwardedHeaders(request as { headers: Record<string, unknown> }));
+
+    if (result.status < 200 || result.status >= 300) {
+      return reply.code(result.status).send(normalizeErrorPayload(result.body));
+    }
+
+    return reply.code(200).send(normalizeCart(result.body));
+  });
+
   app.post("/cart/checkout-handoff", { schema: { response: { 200: mobileCartCheckoutHandoffPayload, 201: mobileCartCheckoutHandoffPayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 409: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
     const result = await cartingApiClient.prepareCheckoutHandoff(forwardedHeaders(request as { headers: Record<string, unknown> }));
 
@@ -159,6 +110,7 @@ export default async function route(app: FastifyInstance): Promise<void> {
       return reply.code(result.status).send(normalizeErrorPayload(result.body));
     }
 
-    return reply.code(201 === result.status ? 201 : 200).send(normalizeCheckoutHandoff(result.body));
+    const cartToken = stringValue((request as { headers: Record<string, unknown> }).headers["x-cart-token"]);
+    return reply.code(201 === result.status ? 201 : 200).send(normalizeCheckoutHandoff(result.body, cartToken));
   });
 }

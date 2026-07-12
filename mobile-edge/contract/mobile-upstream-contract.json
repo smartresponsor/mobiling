@@ -19,20 +19,32 @@
     {
       "owner": "Carting",
       "mobileRoute": "GET /cart/current",
-      "upstreamRoute": "GET /api/cart/current",
-      "status": "declared-in-app"
+      "upstreamRoute": "GET /cart",
+      "status": "declared-in-component"
     },
     {
       "owner": "Carting",
       "mobileRoute": "POST /cart/item",
-      "upstreamRoute": "POST /api/cart/item",
-      "status": "declared-in-app"
+      "upstreamRoute": "POST /cart/items",
+      "status": "declared-in-component"
+    },
+    {
+      "owner": "Carting",
+      "mobileRoute": "POST /cart/item/quantity/:itemId",
+      "upstreamRoute": "PATCH /cart/items/{itemId}",
+      "status": "declared-in-component"
+    },
+    {
+      "owner": "Carting",
+      "mobileRoute": "POST /cart/item/omit/:itemId",
+      "upstreamRoute": "DELETE /cart/items/{itemId}",
+      "status": "declared-in-component"
     },
     {
       "owner": "Carting",
       "mobileRoute": "POST /cart/checkout-handoff",
-      "upstreamRoute": "POST /api/cart/checkout-handoff",
-      "status": "declared-in-app"
+      "upstreamRoute": "POST /cart/checkout",
+      "status": "declared-in-component"
     },
     {
       "owner": "Attaching",
