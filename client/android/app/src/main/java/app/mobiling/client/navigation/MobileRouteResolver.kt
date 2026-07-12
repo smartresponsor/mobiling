@@ -76,7 +76,10 @@ object MobileRouteResolver {
         MobileRoute.Page.Root,
         is MobileRoute.Page.View,
         is MobileRoute.Page.Revision,
-        MobileRoute.Attachment.Root -> true
+        MobileRoute.Attachment.Root,
+        MobileRoute.Cart.Current,
+        MobileRoute.Cart.Checkout,
+        is MobileRoute.Cart.CheckoutResult -> true
         else -> false
     }
 

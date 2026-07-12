@@ -2,6 +2,7 @@ package app.mobiling.client.cart
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -18,24 +19,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mobiling.client.contract.cart.CartMobilePayload
+import app.mobiling.client.contract.cart.CartUpdateItemQuantityRequest
+import app.mobiling.client.data.cart.CartGatewayException
 import kotlinx.coroutines.launch
 
 @Composable
-fun CartMobileScreen(cartFeatureBridge: CartFeatureBridge? = null) {
+fun CartMobileScreen(
+    cartFeatureBridge: CartFeatureBridge? = null,
+    onCheckoutPrepared: (String) -> Unit = {},
+) {
     var cart by remember { mutableStateOf<CartMobilePayload?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var checkoutStatus by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    fun refresh() {
+    fun execute(operation: suspend () -> CartMobilePayload) {
+        if (busy || cartFeatureBridge == null) return
         scope.launch {
+            busy = true
             try {
-                cart = cartFeatureBridge?.current()
+                cart = operation()
                 error = null
             } catch (exception: Exception) {
-                error = exception.message ?: "Cart is unavailable."
+                error = cartErrorMessage(exception)
+            } finally {
+                busy = false
             }
         }
     }
+
+    fun refresh() = execute { cartFeatureBridge!!.current() }
 
     LaunchedEffect(cartFeatureBridge) {
         refresh()
@@ -46,19 +60,77 @@ fun CartMobileScreen(cartFeatureBridge: CartFeatureBridge? = null) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("Cart", fontWeight = FontWeight.Bold)
-        Text(error ?: "Current cart status: ${cart?.status ?: "not loaded"}")
+        Text(error ?: checkoutStatus ?: "Current cart status: ${cart?.status ?: if (busy) "loading" else "not loaded"}")
+
+        if (!busy && cart?.items.orEmpty().isEmpty()) {
+            Text("Your cart is empty.")
+        }
+
         cart?.items.orEmpty().forEach { item ->
             ListItem(
                 headlineContent = { Text(item.title) },
-                supportingContent = { Text("${item.quantity} × ${money(item.unitPriceMinor, item.currencyCode)}") },
+                supportingContent = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("${item.quantity} × ${money(item.unitPriceMinor, item.currencyCode)}")
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                enabled = !busy && item.quantity > 1,
+                                onClick = {
+                                    execute {
+                                        cartFeatureBridge!!.update(CartUpdateItemQuantityRequest(item.itemId, item.quantity - 1))
+                                    }
+                                },
+                            ) { Text("−") }
+                            Button(
+                                enabled = !busy,
+                                onClick = {
+                                    execute {
+                                        cartFeatureBridge!!.update(CartUpdateItemQuantityRequest(item.itemId, item.quantity + 1))
+                                    }
+                                },
+                            ) { Text("+") }
+                            Button(
+                                enabled = !busy,
+                                onClick = { execute { cartFeatureBridge!!.remove(item.itemId) } },
+                            ) { Text("Remove") }
+                        }
+                    }
+                },
                 trailingContent = { Text(money(item.lineTotalMinor, item.currencyCode)) },
             )
         }
+
         Text("Total: ${money(cart?.totalMinor ?: 0L, cart?.currencyCode ?: "USD")}")
-        Button(onClick = { refresh() }) {
-            Text("Refresh")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(enabled = !busy, onClick = { refresh() }) {
+                Text(if (busy) "Working…" else "Refresh")
+            }
+            Button(
+                enabled = !busy && cart?.items.orEmpty().isNotEmpty(),
+                onClick = {
+                    if (cartFeatureBridge == null || busy) return@Button
+                    scope.launch {
+                        busy = true
+                        try {
+                            val handoff = cartFeatureBridge.checkoutHandoff()
+                            checkoutStatus = "Checkout ${handoff.status}: ${handoff.handoffId}"
+                            error = null
+                            onCheckoutPrepared(handoff.handoffId)
+                        } catch (exception: Exception) {
+                            error = cartErrorMessage(exception)
+                        } finally {
+                            busy = false
+                        }
+                    }
+                },
+            ) { Text("Checkout") }
         }
     }
+}
+
+private fun cartErrorMessage(exception: Exception): String = when (exception) {
+    is CartGatewayException -> "${exception.code}: ${exception.message}"
+    else -> exception.message ?: "Cart is unavailable."
 }
 
 private fun money(amountMinor: Long, currencyCode: String): String =

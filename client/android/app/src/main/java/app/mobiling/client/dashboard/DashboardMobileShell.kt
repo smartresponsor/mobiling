@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mobiling.client.attachment.AttachmentFeatureBridge
 import app.mobiling.client.attachment.AttachmentMobileScreen
+import app.mobiling.client.cart.CartCheckoutResultScreen
 import app.mobiling.client.cart.CartFeatureBridge
 import app.mobiling.client.catalog.CatalogFeatureBridge
 import app.mobiling.client.catalog.CatalogMobileScreen
@@ -213,8 +214,11 @@ private fun DashboardContent(
             "attachment" -> item {
                 AttachmentMobileScreen(vendorId = vendorId, attachmentFeatureBridge = attachmentFeatureBridge)
             }
-            "cart" -> item {
-                CartMobileScreen(cartFeatureBridge = cartFeatureBridge)
+            "cart", "cart/checkout" -> item {
+                CartMobileScreen(
+                    cartFeatureBridge = cartFeatureBridge,
+                    onCheckoutPrepared = { handoffId -> onRouteSelected("cart/checkout/result/$handoffId") },
+                )
             }
             "catalog" -> item {
                 CatalogMobileScreen(catalogFeatureBridge = catalogFeatureBridge)
@@ -261,6 +265,13 @@ private fun DashboardContent(
                     CatalogMobileScreen(
                         catalogFeatureBridge = catalogFeatureBridge,
                         catalogNodeId = selectedRoute.removePrefix("catalog/node/").takeIf { it.isNotBlank() },
+                    )
+                }
+            } else if (selectedRoute.startsWith("cart/checkout/result/")) {
+                item {
+                    CartCheckoutResultScreen(
+                        handoffId = selectedRoute.removePrefix("cart/checkout/result/"),
+                        onReturnToCart = { onRouteSelected("cart") },
                     )
                 }
             } else if (selectedRoute.startsWith("page/")) {
@@ -331,7 +342,7 @@ private fun iconLabel(item: NavigationMobileItemPayload): String =
 private fun fallbackShell(): NavigationMobileShellScreenContract = NavigationMobileShellScreenContract(
     bottomPrimary = listOf(
         item("dashboard", "Dashboard", "dashboard", true, "dashboard"),
-        item("cart", "Cart", "cart", true, "cart"),
+        item("cart", "Cart", "cart", false, "cart"),
         item("vendor", "Vendor", "store", true, "vendor"),
         item("more", "More", "menu", true, "more"),
     ),
@@ -344,9 +355,9 @@ private fun fallbackShell(): NavigationMobileShellScreenContract = NavigationMob
     ),
     moreDrawer = listOf(
         item("dashboard", "Dashboard", "dashboard", true, "dashboard"),
-        item("cart", "Cart", "cart", true, "cart"),
+        item("cart", "Cart", "cart", false, "cart"),
         item("vendor", "Vendor", "store", true, "vendor"),
-        item("catalog", "Catalog", "catalog", true, "catalog"),
+        item("catalog", "Catalog", "catalog", false, "catalog"),
         item("page", "Pages", "page", true, "page"),
         item("message", "Message", "message", false, "message"),
         item("attachment", "Attachment", "attachment", true, "attachment"),

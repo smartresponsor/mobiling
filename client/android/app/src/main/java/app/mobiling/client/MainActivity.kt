@@ -16,6 +16,7 @@ import app.mobiling.client.data.attachment.AttachmentHttpGateway
 import app.mobiling.client.data.auth.session.AccessHttpAuthSessionGateway
 import app.mobiling.client.data.catalog.CatalogHttpGateway
 import app.mobiling.client.data.cart.CartHttpGateway
+import app.mobiling.client.data.cart.DataStoreCartTokenStore
 import app.mobiling.client.data.navigation.shell.NavigationHttpShellGateway
 import app.mobiling.client.data.page.HttpPageGateway
 import app.mobiling.client.data.vendor.payout.VendorHttpPayoutGateway
@@ -32,7 +33,10 @@ class MainActivity : ComponentActivity() {
         val accessAuthFeatureBridge = AccessAuthFeatureBridge(
             AccessHttpAuthSessionGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl),
         )
-        val cartGateway = CartHttpGateway(baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl)
+        val cartGateway = CartHttpGateway(
+            baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl,
+            tokenStore = DataStoreCartTokenStore(applicationContext),
+        )
         val cartFeatureBridge = CartFeatureBridge(
             reader = cartGateway,
             writer = cartGateway,
