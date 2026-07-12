@@ -15,6 +15,9 @@ export class VendoringApiClient {
     getProfile(vendorId, forwardedHeaders = {}) {
         return this.request("GET", `/api/vendor/profile/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
     }
+    updateProfile(vendorId, body, forwardedHeaders = {}) {
+        return this.request("POST", `/api/vendor/profile/update/${encodeURIComponent(vendorId)}`, body, forwardedHeaders);
+    }
     getSummary(vendorId, forwardedHeaders = {}) {
         return this.request("GET", `/api/vendor/summary/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
     }
@@ -24,8 +27,20 @@ export class VendoringApiClient {
     getPayout(vendorId, forwardedHeaders = {}) {
         return this.request("GET", `/api/vendor/payout/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
     }
+    requestPayoutHandoff(vendorId, body, forwardedHeaders = {}) {
+        return this.request("POST", "/my/vendor/payout/request", { vendorId, ...this.objectBody(body) }, forwardedHeaders);
+    }
     getTransactionList(vendorId, forwardedHeaders = {}) {
         return this.request("GET", `/api/vendor/transaction/list/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+    }
+    getRuntimeFinance(vendorId, forwardedHeaders = {}) {
+        return this.request("GET", `/api/vendor/runtime/finance/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+    }
+    getRuntimeStatus(vendorId, forwardedHeaders = {}) {
+        return this.request("GET", `/api/vendor/runtime/status/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+    }
+    getRuntimeIntegration(vendorId, forwardedHeaders = {}) {
+        return this.request("GET", `/api/vendor/runtime/integration/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
     }
     async request(method, path, body, forwardedHeaders) {
         const baseUrl = this.baseUrl.trim();
@@ -83,6 +98,9 @@ export class VendoringApiClient {
             }
             request.end();
         });
+    }
+    objectBody(body) {
+        return null !== body && "object" === typeof body && !Array.isArray(body) ? body : {};
     }
     unavailable() {
         return {

@@ -13,13 +13,19 @@ export class CartingApiClient {
         this.timeoutMs = timeoutMs;
     }
     getCurrentCart(forwardedHeaders = {}) {
-        return this.request("GET", "/api/cart/current", null, forwardedHeaders);
+        return this.request("GET", "/cart", null, forwardedHeaders);
     }
     addItem(body, forwardedHeaders = {}) {
-        return this.request("POST", "/api/cart/item", body, forwardedHeaders);
+        return this.request("POST", "/cart/items", body, forwardedHeaders);
+    }
+    updateItem(itemId, body, forwardedHeaders = {}) {
+        return this.request("PATCH", `/cart/items/${encodeURIComponent(itemId)}`, body, forwardedHeaders);
+    }
+    removeItem(itemId, forwardedHeaders = {}) {
+        return this.request("DELETE", `/cart/items/${encodeURIComponent(itemId)}`, null, forwardedHeaders);
     }
     prepareCheckoutHandoff(forwardedHeaders = {}) {
-        return this.request("POST", "/api/cart/checkout-handoff", null, forwardedHeaders);
+        return this.request("POST", "/cart/checkout", null, forwardedHeaders);
     }
     async request(method, path, body, forwardedHeaders) {
         const baseUrl = this.baseUrl.trim();
