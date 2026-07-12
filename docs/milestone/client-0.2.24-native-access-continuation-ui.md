@@ -12,5 +12,5 @@
 - Pending tokens are never entered by the user and remain in Android Keystore-backed or iOS Keychain-backed storage.
 - Native clients do not validate verification or second-factor codes locally.
 - Accessing remains the owner of verification, challenge state, authentication, token issuance, and replay protection.
-- Android build gate: `client/android/.\gradlew.bat :app:assembleDebug --no-daemon --stacktrace`.
-- iOS build gate: generate the Xcode project and run the documented simulator `xcodebuild` command on macOS.
+- Android build gate: confirmed green.
+- iOS build gate: confirmed green.

@@ -2,6 +2,7 @@ import Foundation
 import Security
 
 public struct AccessStoredTokenState {
+    public let status: String?
     public let accessToken: String?
     public let refreshToken: String?
     public let expiresAt: String?
@@ -23,6 +24,7 @@ public final class KeychainAccessTokenStore: AccessTokenStore, @unchecked Sendab
 
     public func read() -> AccessStoredTokenState {
         AccessStoredTokenState(
+            status: value(for: "status"),
             accessToken: value(for: "access"),
             refreshToken: value(for: "refresh"),
             expiresAt: value(for: "expires"),
@@ -31,6 +33,7 @@ public final class KeychainAccessTokenStore: AccessTokenStore, @unchecked Sendab
     }
 
     public func write(_ state: AccessStoredTokenState) {
+        set(state.status, for: "status")
         set(state.accessToken, for: "access")
         set(state.refreshToken, for: "refresh")
         set(state.expiresAt, for: "expires")
@@ -38,7 +41,7 @@ public final class KeychainAccessTokenStore: AccessTokenStore, @unchecked Sendab
     }
 
     public func clear() {
-        for account in ["access", "refresh", "expires", "pending"] {
+        for account in ["status", "access", "refresh", "expires", "pending"] {
             SecItemDelete(query(account) as CFDictionary)
         }
     }

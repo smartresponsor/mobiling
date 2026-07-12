@@ -35,7 +35,21 @@ public struct HttpAuthSessionGateway: AuthRecoverySessionGateway {
     }
 
     public func restoreAuth() async throws -> AuthSessionPayload {
-        try await sendSessionRequest(method: "GET", path: "/access/session", body: nil)
+        let stored = tokenStore.read()
+        if let pending = pendingPayload(stored) {
+            return pending
+        }
+
+        if shouldRefresh(stored), let refreshToken = stored.refreshToken, !refreshToken.isEmpty {
+            _ = try await sendSessionRequest(
+                method: "POST",
+                path: "/access/refresh",
+                body: ["refreshToken": refreshToken],
+                allowRefresh: false
+            )
+        }
+
+        return try await sendSessionRequest(method: "GET", path: "/access/session", body: nil)
     }
 
     public func logoutAuth() async throws {
@@ -190,12 +204,46 @@ public struct HttpAuthSessionGateway: AuthRecoverySessionGateway {
         let previous = tokenStore.read()
         tokenStore.write(
             AccessStoredTokenState(
+                status: payload.status,
                 accessToken: payload.accessToken ?? previous.accessToken,
                 refreshToken: payload.refreshToken ?? previous.refreshToken,
                 expiresAt: payload.expiresAt ?? previous.expiresAt,
                 pendingToken: payload.pendingToken
             )
         )
+    }
+
+    private func pendingPayload(_ stored: AccessStoredTokenState) -> AuthSessionPayload? {
+        guard let pendingToken = stored.pendingToken, !pendingToken.isEmpty,
+              let status = stored.status,
+              status == "verification_pending" || status == "second_factor_pending",
+              let expiresAt = stored.expiresAt,
+              let expiry = ISO8601DateFormatter().date(from: expiresAt),
+              expiry > Date()
+        else {
+            return nil
+        }
+
+        return AuthSessionPayload(
+            status: status,
+            sessionId: nil,
+            vendorId: nil,
+            accessToken: nil,
+            refreshToken: stored.refreshToken,
+            expiresAt: stored.expiresAt,
+            pendingToken: pendingToken,
+            authenticated: false,
+            requiresVerification: status == "verification_pending",
+            requiresSecondFactor: status == "second_factor_pending"
+        )
+    }
+
+    private func shouldRefresh(_ stored: AccessStoredTokenState) -> Bool {
+        guard let refreshToken = stored.refreshToken, !refreshToken.isEmpty else { return false }
+        guard let expiresAt = stored.expiresAt else { return stored.accessToken?.isEmpty != false }
+        let formatter = ISO8601DateFormatter()
+        guard let expiry = formatter.date(from: expiresAt) else { return true }
+        return expiry <= Date().addingTimeInterval(60)
     }
 
     private func requiredPendingToken() throws -> String {
