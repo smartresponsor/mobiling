@@ -7,7 +7,10 @@ struct ContentView: View {
     var body: some View {
         MobilingAppShell(
             authFeatureBridge: AuthFeatureBridge(
-                gateway: HttpAuthSessionGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
+                gateway: HttpAuthSessionGateway(
+                    baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl,
+                    tokenStore: KeychainAccessTokenStore()
+                )
             ),
             attachmentFeatureBridge: AttachmentFeatureBridge(
                 reader: HttpAttachmentGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
