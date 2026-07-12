@@ -284,7 +284,7 @@ Open:
 - External checkout URL/deep-link navigation remains blocked because current Carting returns only `handoffReference`; native Android/iOS handoff-result routes and result screens are implemented.
 - Extended structured error UX remains open, but Android/iOS gateways now preserve stable error code, HTTP status, message, and field errors.
 - Extended runtime fixtures/tests for error normalization and malformed payload handling; surface, mutation, handoff, and fallback normalization are now release-gated.
-- Live host smoke currently reaches mobile-edge but returns stable `503 carting_api_unavailable`; Carting upstream/host Doctrine runtime is not connected on the active local stack.
+- Host Carting bundle, routes, services, controller, Doctrine mapping, and PostgreSQL connection are now verified through a real `/cart` request. The remaining live-smoke blocker is only the unapplied host migration `DoctrineMigrations\\Version20260712012000`; the active console policy exposes no migration-write gate, so `cart_*` tables are not yet materialized and mobile-edge correctly continues to return stable `503 carting_api_unavailable`.
 - Android Carting unit-test sources now cover bridge delegation and structured error classification, but `testDebugUnitTest` is not exposed by the current console-mcp allowlisted gate policy; production `assembleDebug` remains green.
 - iOS Swift package/Xcode build and simulator validation on macOS.
 
