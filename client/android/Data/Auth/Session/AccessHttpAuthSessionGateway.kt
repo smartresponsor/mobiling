@@ -12,6 +12,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.time.Instant
+import java.time.OffsetDateTime
 
 class AccessHttpAuthSessionGateway(
     private val baseUrl: String,
@@ -37,11 +39,26 @@ class AccessHttpAuthSessionGateway(
             .put("password", request.password),
     )
 
-    override suspend fun restoreAuth(): AccessAuthSessionPayload = sendSessionRequest(
-        method = "GET",
-        path = "/access/session",
-        body = null,
-    )
+    override suspend fun restoreAuth(): AccessAuthSessionPayload {
+        val stored = tokenStore.read()
+        val pendingPayload = pendingPayload(stored)
+        if (pendingPayload != null) {
+            return pendingPayload
+        }
+
+        if (shouldRefresh(stored)) {
+            val refreshToken = stored.refreshToken
+            if (!refreshToken.isNullOrBlank()) {
+                refresh(refreshToken)
+            }
+        }
+
+        return sendSessionRequest(
+            method = "GET",
+            path = "/access/session",
+            body = null,
+        )
+    }
 
     override suspend fun logoutAuth() {
         try {
@@ -190,12 +207,42 @@ class AccessHttpAuthSessionGateway(
         val previous = tokenStore.read()
         tokenStore.write(
             AccessStoredTokenState(
+                status = payload.status,
                 accessToken = payload.accessToken ?: previous.accessToken,
                 refreshToken = payload.refreshToken ?: previous.refreshToken,
                 expiresAt = payload.expiresAt ?: previous.expiresAt,
                 pendingToken = payload.pendingToken,
             ),
         )
+    }
+
+    private fun pendingPayload(stored: AccessStoredTokenState): AccessAuthSessionPayload? {
+        val pendingToken = stored.pendingToken?.takeIf { it.isNotBlank() } ?: return null
+        val status = stored.status ?: return null
+        if (status != "verification_pending" && status != "second_factor_pending") return null
+        val expiresAt = stored.expiresAt ?: return null
+        val expiry = runCatching { OffsetDateTime.parse(expiresAt).toInstant() }.getOrNull() ?: return null
+        if (expiry <= Instant.now()) return null
+
+        return AccessAuthSessionPayload(
+            status = status,
+            sessionId = null,
+            vendorId = null,
+            accessToken = null,
+            refreshToken = stored.refreshToken,
+            expiresAt = stored.expiresAt,
+            pendingToken = pendingToken,
+            authenticated = false,
+            requiresVerification = status == "verification_pending",
+            requiresSecondFactor = status == "second_factor_pending",
+        )
+    }
+
+    private fun shouldRefresh(stored: AccessStoredTokenState): Boolean {
+        if (stored.refreshToken.isNullOrBlank()) return false
+        val expiresAt = stored.expiresAt ?: return stored.accessToken.isNullOrBlank()
+        val expiry = runCatching { OffsetDateTime.parse(expiresAt).toInstant() }.getOrNull() ?: return true
+        return expiry <= Instant.now().plusSeconds(60)
     }
 
     private fun requiredPendingToken(): String = tokenStore.read().pendingToken

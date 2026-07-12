@@ -11,6 +11,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 data class AccessStoredTokenState(
+    val status: String?,
     val accessToken: String?,
     val refreshToken: String?,
     val expiresAt: String?,
@@ -27,6 +28,7 @@ class AccessSecureTokenStore(context: Context) : AccessTokenStore {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     override fun read(): AccessStoredTokenState = AccessStoredTokenState(
+        status = decrypt(preferences.getString(KEY_STATUS, null)),
         accessToken = decrypt(preferences.getString(KEY_ACCESS, null)),
         refreshToken = decrypt(preferences.getString(KEY_REFRESH, null)),
         expiresAt = decrypt(preferences.getString(KEY_EXPIRES, null)),
@@ -35,6 +37,7 @@ class AccessSecureTokenStore(context: Context) : AccessTokenStore {
 
     override fun write(state: AccessStoredTokenState) {
         preferences.edit()
+            .putString(KEY_STATUS, encrypt(state.status))
             .putString(KEY_ACCESS, encrypt(state.accessToken))
             .putString(KEY_REFRESH, encrypt(state.refreshToken))
             .putString(KEY_EXPIRES, encrypt(state.expiresAt))
@@ -92,6 +95,7 @@ class AccessSecureTokenStore(context: Context) : AccessTokenStore {
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_IV_BYTES = 12
         const val GCM_TAG_BITS = 128
+        const val KEY_STATUS = "status"
         const val KEY_ACCESS = "access"
         const val KEY_REFRESH = "refresh"
         const val KEY_EXPIRES = "expires"
