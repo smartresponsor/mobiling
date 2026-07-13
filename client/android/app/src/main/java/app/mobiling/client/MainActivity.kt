@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import app.mobiling.client.access.MobilingAppShell
 import app.mobiling.client.attachment.AttachmentFeatureBridge
 import app.mobiling.client.auth.AccessAuthFeatureBridge
+import app.mobiling.client.auth.AndroidPasskeyCoordinator
 import app.mobiling.client.catalog.CatalogFeatureBridge
 import app.mobiling.client.cart.CartFeatureBridge
 import app.mobiling.client.data.attachment.AttachmentHttpGateway
@@ -31,11 +32,13 @@ import app.mobiling.client.page.PageFeatureBridge
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val accessGateway = AccessHttpAuthSessionGateway(
+            baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl,
+            tokenStore = AccessSecureTokenStore(applicationContext),
+        )
         val accessAuthFeatureBridge = AccessAuthFeatureBridge(
-            AccessHttpAuthSessionGateway(
-                baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl,
-                tokenStore = AccessSecureTokenStore(applicationContext),
-            ),
+            gateway = accessGateway,
+            passkeyCoordinator = AndroidPasskeyCoordinator(this, accessGateway),
         )
         val cartGateway = CartHttpGateway(
             baseUrl = MobileClientRuntimeConfig.mobileEdgeBaseUrl,

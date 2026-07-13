@@ -71,6 +71,7 @@ fun DashboardMobileShell(
     vendorStatementGateway: VendorStatementGateway? = null,
     vendorPayoutGateway: VendorPayoutGateway? = null,
     vendorTransactionGateway: VendorTransactionGateway? = null,
+    onCreatePasskey: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     var selectedRoute by remember { mutableStateOf("dashboard") }
@@ -142,6 +143,15 @@ fun DashboardMobileShell(
 
     if (accountOpen) {
         ModalBottomSheet(onDismissRequest = { accountOpen = false }) {
+            TextButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    accountOpen = false
+                    onCreatePasskey()
+                },
+            ) {
+                Text("Create passkey")
+            }
             ShellSection(
                 title = "Account",
                 items = shell.accountQuick,

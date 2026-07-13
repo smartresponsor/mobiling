@@ -17,6 +17,10 @@ interface AccessAuthSessionGateway {
     suspend fun confirmVerification(request: AccessConfirmVerificationRequest): AccessAuthSessionPayload
     suspend fun challengeSecondFactor(): AccessAuthSessionPayload
     suspend fun verifySecondFactor(request: AccessVerifySecondFactorRequest): AccessAuthSessionPayload
+    suspend fun requestPasskeyRegistrationOptions(): String
+    suspend fun completePasskeyRegistration(name: String, credentialJson: String)
+    suspend fun requestPasskeyAuthenticationOptions(): String
+    suspend fun completePasskeyAuthentication(credentialJson: String): AccessAuthSessionPayload
     suspend fun requestRecovery(request: AccessRequestRecoveryRequest): AccessAuthSessionPayload
     suspend fun resetRecovery(request: AccessResetRecoveryRequest): AccessAuthSessionPayload
 }

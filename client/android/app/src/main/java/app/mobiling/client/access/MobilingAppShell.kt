@@ -89,6 +89,14 @@ fun MobilingAppShell(
                 vendorStatementGateway = vendorStatementGateway,
                 vendorPayoutGateway = vendorPayoutGateway,
                 vendorTransactionGateway = vendorTransactionGateway,
+                onCreatePasskey = {
+                    coroutineScope.launch {
+                        try {
+                            accessAuthFeatureBridge?.registerPasskey("Android passkey")
+                        } catch (_: Exception) {
+                        }
+                    }
+                },
                 onSignOut = { clearAccessSession() },
             )
 
@@ -102,6 +110,7 @@ fun MobilingAppShell(
                 onCreateAccess = { currentScreen = AccessScreen.Register },
                 onRecoverAccess = { currentScreen = AccessScreen.RecoveryRequest },
                 onStartAccess = { request -> accessAuthFeatureBridge?.start(request) },
+                onPasskeySignIn = { accessAuthFeatureBridge?.signInWithPasskey() },
                 onAccessSession = { payload -> applyAccessSession(payload) },
             )
 

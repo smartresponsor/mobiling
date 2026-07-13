@@ -2,6 +2,7 @@ package app.mobiling.client.access
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ fun SignInScreen(
     onCreateAccess: () -> Unit,
     onRecoverAccess: () -> Unit,
     onStartAccess: suspend (AccessStartAuthRequest) -> AccessAuthSessionPayload? = { null },
+    onPasskeySignIn: suspend () -> AccessAuthSessionPayload? = { null },
     onAccessSession: (AccessAuthSessionPayload) -> Unit = {},
 ) {
     var email by rememberSaveable { mutableStateOf("") }
@@ -72,5 +74,21 @@ fun SignInScreen(
             label = { Text("Password") },
             singleLine = true,
         )
+        TextButton(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                coroutineScope.launch {
+                    status = null
+                    try {
+                        val payload = onPasskeySignIn()
+                        if (payload == null) status = AccessUnavailableMessage else onAccessSession(payload)
+                    } catch (_: Exception) {
+                        status = "Passkey sign-in was cancelled or could not be completed."
+                    }
+                }
+            },
+        ) {
+            Text("Sign in with a passkey")
+        }
     }
 }

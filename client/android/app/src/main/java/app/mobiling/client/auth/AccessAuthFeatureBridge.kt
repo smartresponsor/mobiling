@@ -29,6 +29,7 @@ import app.mobiling.client.usecase.auth.session.AccessVerifySecondFactorUseCase
  */
 class AccessAuthFeatureBridge(
     private val gateway: AccessAuthSessionGateway,
+    private val passkeyCoordinator: AccessPasskeyCoordinator,
 ) {
     suspend fun start(request: AccessStartAuthRequest): AccessAuthSessionPayload =
         AccessStartUseCase(gateway).invoke(request)
@@ -59,4 +60,10 @@ class AccessAuthFeatureBridge(
 
     suspend fun resetRecovery(request: AccessResetRecoveryRequest): AccessAuthSessionPayload =
         AccessResetRecoveryUseCase(gateway).invoke(request)
+
+    suspend fun signInWithPasskey(): AccessAuthSessionPayload =
+        passkeyCoordinator.signIn()
+
+    suspend fun registerPasskey(name: String) =
+        passkeyCoordinator.register(name)
 }

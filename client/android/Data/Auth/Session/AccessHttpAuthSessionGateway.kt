@@ -100,6 +100,31 @@ class AccessHttpAuthSessionGateway(
             .put("pendingToken", requiredPendingToken()),
     )
 
+    override suspend fun requestPasskeyRegistrationOptions(): String = sendJsonRequest(
+        path = "/access/passkeys/registration/options",
+        body = null,
+    )
+
+    override suspend fun completePasskeyRegistration(name: String, credentialJson: String) {
+        sendJsonRequest(
+            path = "/access/passkeys/registration/complete",
+            body = JSONObject()
+                .put("name", name)
+                .put("credential", JSONObject(credentialJson)),
+        )
+    }
+
+    override suspend fun requestPasskeyAuthenticationOptions(): String = sendJsonRequest(
+        path = "/access/passkeys/authentication/options",
+        body = null,
+    )
+
+    override suspend fun completePasskeyAuthentication(credentialJson: String): AccessAuthSessionPayload = sendSessionRequest(
+        method = "POST",
+        path = "/access/passkeys/authentication/complete",
+        body = JSONObject().put("credential", JSONObject(credentialJson)),
+    )
+
     override suspend fun requestRecovery(request: AccessRequestRecoveryRequest): AccessAuthSessionPayload = sendSessionRequest(
         method = "POST",
         path = "/access/recovery/request",
@@ -114,6 +139,33 @@ class AccessHttpAuthSessionGateway(
             .put("code", request.code)
             .put("password", request.password),
     )
+
+    private fun sendJsonRequest(path: String, body: JSONObject?): String {
+        val stored = tokenStore.read()
+        val requestBuilder = Request.Builder()
+            .url(normalizedBaseUrl() + path)
+            .header("Accept", "application/json")
+            .header("X-Device-Name", "Android")
+
+        stored.accessToken?.takeIf { it.isNotBlank() }?.let {
+            requestBuilder.header("Authorization", "Bearer $it")
+        }
+
+        if (body == null) {
+            requestBuilder.post(ByteArray(0).toRequestBody(null))
+        } else {
+            requestBuilder.post(body.toString().toRequestBody(jsonMediaType))
+        }
+
+        client.newCall(requestBuilder.build()).execute().use { response ->
+            val responseBody = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                throw IllegalStateException(errorMessage(responseBody, response.code))
+            }
+
+            return responseBody
+        }
+    }
 
     private fun sendSessionRequest(
         method: String,
