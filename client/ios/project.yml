@@ -73,6 +73,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.smartresponsor.mobile
+        CODE_SIGN_ENTITLEMENTS: App/Mobiling.entitlements
+        PASSKEY_RP_ID: ""
     dependencies:
       - target: MobileClient
       - target: CoreConfig

@@ -17,8 +17,9 @@
 - mobile-edge remains a transparent BFF for passkey ceremony payloads.
 - Production requirements:
   - configure `ACCESSING_PASSKEY_RP_ID` and `ACCESSING_PASSKEY_ORIGIN`;
-  - publish Android Digital Asset Links for the application ID and signing certificate;
-  - publish Apple `webcredentials` associated-domain data and add the app entitlement;
+  - publish Android Digital Asset Links for the application ID and signing certificate using `deploy/passkeys/assetlinks.json.template`;
+  - publish Apple `webcredentials` associated-domain data using `deploy/passkeys/apple-app-site-association.template`;
+  - set `PASSKEY_RP_ID` in the iOS build and sign `App/Mobiling.entitlements`;
   - use HTTPS and a stable public relying-party domain.
 - External gates still required:
   - Android `:app:assembleDebug` and device Credential Manager ceremony;
