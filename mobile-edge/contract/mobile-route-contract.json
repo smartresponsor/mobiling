@@ -91,6 +91,38 @@
     },
     {
       "method": "POST",
+      "path": "/access/passkeys/registration/options",
+      "owner": "Accessing",
+      "routeFile": "src/routes/access/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileAccessPasskeyPayload"
+    },
+    {
+      "method": "POST",
+      "path": "/access/passkeys/registration/complete",
+      "owner": "Accessing",
+      "routeFile": "src/routes/access/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileAccessPasskeyPayload"
+    },
+    {
+      "method": "POST",
+      "path": "/access/passkeys/authentication/options",
+      "owner": "Accessing",
+      "routeFile": "src/routes/access/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileAccessPasskeyPayload"
+    },
+    {
+      "method": "POST",
+      "path": "/access/passkeys/authentication/complete",
+      "owner": "Accessing",
+      "routeFile": "src/routes/access/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileAccessSessionPayload"
+    },
+    {
+      "method": "POST",
       "path": "/access/recovery/request",
       "owner": "Accessing",
       "routeFile": "src/routes/access/mobile.ts",

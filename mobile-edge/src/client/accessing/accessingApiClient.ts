@@ -31,6 +31,15 @@ export interface AccessingApiSecondFactorVerifyRequest {
   pendingToken: string;
 }
 
+export interface AccessingApiPasskeyRegistrationCompleteRequest {
+  name: string;
+  credential: Record<string, unknown>;
+}
+
+export interface AccessingApiPasskeyAuthenticationCompleteRequest {
+  credential: Record<string, unknown>;
+}
+
 export interface AccessingApiRecoveryRequest {
   email: string;
 }
@@ -119,6 +128,22 @@ export class AccessingApiClient {
 
   verifySecondFactor(request: AccessingApiSecondFactorVerifyRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
     return this.request("POST", "/api/access/second-factor/verify", request, forwardedHeaders);
+  }
+
+  passkeyRegistrationOptions(forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/passkeys/registration/options", null, forwardedHeaders);
+  }
+
+  passkeyRegistrationComplete(request: AccessingApiPasskeyRegistrationCompleteRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/passkeys/registration/complete", request, forwardedHeaders);
+  }
+
+  passkeyAuthenticationOptions(forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/passkeys/authentication/options", null, forwardedHeaders);
+  }
+
+  passkeyAuthenticationComplete(request: AccessingApiPasskeyAuthenticationCompleteRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/passkeys/authentication/complete", request, forwardedHeaders);
   }
 
   requestRecovery(request: AccessingApiRecoveryRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {

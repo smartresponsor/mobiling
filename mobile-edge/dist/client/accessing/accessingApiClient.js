@@ -39,6 +39,18 @@ export class AccessingApiClient {
     verifySecondFactor(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/second-factor/verify", request, forwardedHeaders);
     }
+    passkeyRegistrationOptions(forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/passkeys/registration/options", null, forwardedHeaders);
+    }
+    passkeyRegistrationComplete(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/passkeys/registration/complete", request, forwardedHeaders);
+    }
+    passkeyAuthenticationOptions(forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/passkeys/authentication/options", null, forwardedHeaders);
+    }
+    passkeyAuthenticationComplete(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/passkeys/authentication/complete", request, forwardedHeaders);
+    }
     requestRecovery(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/recovery/request", request, forwardedHeaders);
     }

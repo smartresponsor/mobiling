@@ -71,6 +71,29 @@ export const mobileAccessSecondFactorVerifyRequest = {
   },
 } as const;
 
+export const mobileAccessPasskeyRegistrationCompleteRequest = {
+  body: {
+    type: "object",
+    additionalProperties: false,
+    required: ["name", "credential"],
+    properties: {
+      name: stringField(1),
+      credential: { type: "object", additionalProperties: true },
+    },
+  },
+} as const;
+
+export const mobileAccessPasskeyAuthenticationCompleteRequest = {
+  body: {
+    type: "object",
+    additionalProperties: false,
+    required: ["credential"],
+    properties: {
+      credential: { type: "object", additionalProperties: true },
+    },
+  },
+} as const;
+
 export const mobileAccessRecoveryRequest = {
   body: {
     type: "object",

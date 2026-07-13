@@ -1,5 +1,6 @@
 import { mobileAccessErrorPayload } from "../../contract/access/error.js";
-import { mobileAccessPendingRequest, mobileAccessRecoveryRequest, mobileAccessRecoveryResetRequest, mobileAccessRefreshRequest, mobileAccessRegisterRequest, mobileAccessSecondFactorVerifyRequest, mobileAccessSignInRequest, mobileAccessVerificationConfirmRequest, } from "../../contract/access/request.js";
+import { mobileAccessPasskeyPayload } from "../../contract/access/passkey.js";
+import { mobileAccessPasskeyAuthenticationCompleteRequest, mobileAccessPasskeyRegistrationCompleteRequest, mobileAccessPendingRequest, mobileAccessRecoveryRequest, mobileAccessRecoveryResetRequest, mobileAccessRefreshRequest, mobileAccessRegisterRequest, mobileAccessSecondFactorVerifyRequest, mobileAccessSignInRequest, mobileAccessVerificationConfirmRequest, } from "../../contract/access/request.js";
 import { mobileAccessSessionPayload } from "../../contract/access/session.js";
 import { AccessingApiClient, } from "../../client/accessing/accessingApiClient.js";
 const accessingApiClient = new AccessingApiClient();
@@ -112,6 +113,12 @@ function proxyPayload(status, body) {
     }
     return normalizeErrorPayload(body);
 }
+function proxyPasskeyPayload(status, body) {
+    if (status >= 200 && status < 300) {
+        return isRecord(body) ? body : {};
+    }
+    return normalizeErrorPayload(body);
+}
 function applySessionTransport(reply, responseCookie) {
     if (responseCookie.length < 1) {
         return;
@@ -220,6 +227,37 @@ function mobileAccessRequestSchemas() {
                 503: mobileAccessErrorPayload,
             },
         },
+        passkeyRegistrationOptions: {
+            response: {
+                200: mobileAccessPasskeyPayload,
+                401: mobileAccessErrorPayload,
+                503: mobileAccessErrorPayload,
+            },
+        },
+        passkeyRegistrationComplete: {
+            body: mobileAccessPasskeyRegistrationCompleteRequest.body,
+            response: {
+                201: mobileAccessPasskeyPayload,
+                401: mobileAccessErrorPayload,
+                422: mobileAccessErrorPayload,
+                503: mobileAccessErrorPayload,
+            },
+        },
+        passkeyAuthenticationOptions: {
+            response: {
+                200: mobileAccessPasskeyPayload,
+                503: mobileAccessErrorPayload,
+            },
+        },
+        passkeyAuthenticationComplete: {
+            body: mobileAccessPasskeyAuthenticationCompleteRequest.body,
+            response: {
+                200: mobileAccessSessionPayload,
+                401: mobileAccessErrorPayload,
+                422: mobileAccessErrorPayload,
+                503: mobileAccessErrorPayload,
+            },
+        },
         recoveryRequest: {
             body: mobileAccessRecoveryRequest.body,
             response: {
@@ -303,6 +341,24 @@ export default async function route(app) {
         const body = request.body;
         const result = await accessingApiClient.verifySecondFactor({ code: body.code, pendingToken: body.pendingToken }, forwardedHeaders(request));
         applySessionTransport(reply, result.responseCookie);
+        return reply.code(result.status).send(proxyPayload(result.status, result.body));
+    });
+    app.post("/access/passkeys/registration/options", { schema: schemas.passkeyRegistrationOptions }, async (request, reply) => {
+        const result = await accessingApiClient.passkeyRegistrationOptions(forwardedHeaders(request));
+        return reply.code(result.status).send(proxyPasskeyPayload(result.status, result.body));
+    });
+    app.post("/access/passkeys/registration/complete", { schema: schemas.passkeyRegistrationComplete }, async (request, reply) => {
+        const body = request.body;
+        const result = await accessingApiClient.passkeyRegistrationComplete(body, forwardedHeaders(request));
+        return reply.code(result.status).send(proxyPasskeyPayload(result.status, result.body));
+    });
+    app.post("/access/passkeys/authentication/options", { schema: schemas.passkeyAuthenticationOptions }, async (request, reply) => {
+        const result = await accessingApiClient.passkeyAuthenticationOptions(forwardedHeaders(request));
+        return reply.code(result.status).send(proxyPasskeyPayload(result.status, result.body));
+    });
+    app.post("/access/passkeys/authentication/complete", { schema: schemas.passkeyAuthenticationComplete }, async (request, reply) => {
+        const body = request.body;
+        const result = await accessingApiClient.passkeyAuthenticationComplete(body, forwardedHeaders(request));
         return reply.code(result.status).send(proxyPayload(result.status, result.body));
     });
     app.post("/access/recovery/request", { schema: schemas.recoveryRequest }, async (request, reply) => {

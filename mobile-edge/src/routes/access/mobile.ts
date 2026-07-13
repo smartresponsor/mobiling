@@ -1,6 +1,9 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { mobileAccessErrorPayload } from "../../contract/access/error.js";
+import { mobileAccessPasskeyPayload } from "../../contract/access/passkey.js";
 import {
+  mobileAccessPasskeyAuthenticationCompleteRequest,
+  mobileAccessPasskeyRegistrationCompleteRequest,
   mobileAccessPendingRequest,
   mobileAccessRecoveryRequest,
   mobileAccessRecoveryResetRequest,
@@ -154,6 +157,14 @@ function proxyPayload(status: number, body: unknown): AccessingApiSessionPayload
   return normalizeErrorPayload(body);
 }
 
+function proxyPasskeyPayload(status: number, body: unknown): unknown {
+  if (status >= 200 && status < 300) {
+    return isRecord(body) ? body : {};
+  }
+
+  return normalizeErrorPayload(body);
+}
+
 function applySessionTransport(reply: FastifyReply, responseCookie: string[]): void {
   if (responseCookie.length < 1) {
     return;
@@ -261,6 +272,37 @@ function mobileAccessRequestSchemas() {
         422: mobileAccessErrorPayload,
         429: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload,
+      },
+    },
+    passkeyRegistrationOptions: {
+      response: {
+        200: mobileAccessPasskeyPayload,
+        401: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload,
+      },
+    },
+    passkeyRegistrationComplete: {
+      body: mobileAccessPasskeyRegistrationCompleteRequest.body,
+      response: {
+        201: mobileAccessPasskeyPayload,
+        401: mobileAccessErrorPayload,
+        422: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload,
+      },
+    },
+    passkeyAuthenticationOptions: {
+      response: {
+        200: mobileAccessPasskeyPayload,
+        503: mobileAccessErrorPayload,
+      },
+    },
+    passkeyAuthenticationComplete: {
+      body: mobileAccessPasskeyAuthenticationCompleteRequest.body,
+      response: {
+        200: mobileAccessSessionPayload,
+        401: mobileAccessErrorPayload,
+        422: mobileAccessErrorPayload,
         503: mobileAccessErrorPayload,
       },
     },
@@ -379,6 +421,28 @@ export default async function route(app: FastifyInstance): Promise<void> {
     );
 
     applySessionTransport(reply, result.responseCookie);
+    return reply.code(result.status).send(proxyPayload(result.status, result.body));
+  });
+
+  app.post("/access/passkeys/registration/options", { schema: schemas.passkeyRegistrationOptions }, async (request, reply) => {
+    const result = await accessingApiClient.passkeyRegistrationOptions(forwardedHeaders(request as { headers: Record<string, unknown> }));
+    return reply.code(result.status).send(proxyPasskeyPayload(result.status, result.body));
+  });
+
+  app.post("/access/passkeys/registration/complete", { schema: schemas.passkeyRegistrationComplete }, async (request, reply) => {
+    const body = request.body as { name: string; credential: Record<string, unknown> };
+    const result = await accessingApiClient.passkeyRegistrationComplete(body, forwardedHeaders(request as { headers: Record<string, unknown> }));
+    return reply.code(result.status).send(proxyPasskeyPayload(result.status, result.body));
+  });
+
+  app.post("/access/passkeys/authentication/options", { schema: schemas.passkeyAuthenticationOptions }, async (request, reply) => {
+    const result = await accessingApiClient.passkeyAuthenticationOptions(forwardedHeaders(request as { headers: Record<string, unknown> }));
+    return reply.code(result.status).send(proxyPasskeyPayload(result.status, result.body));
+  });
+
+  app.post("/access/passkeys/authentication/complete", { schema: schemas.passkeyAuthenticationComplete }, async (request, reply) => {
+    const body = request.body as { credential: Record<string, unknown> };
+    const result = await accessingApiClient.passkeyAuthenticationComplete(body, forwardedHeaders(request as { headers: Record<string, unknown> }));
     return reply.code(result.status).send(proxyPayload(result.status, result.body));
   });
 
