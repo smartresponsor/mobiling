@@ -13,6 +13,7 @@ public struct MobileDashboardShellView: View {
     private let vendorStatementGateway: VendorStatementGateway?
     private let vendorPayoutGateway: VendorPayoutGateway?
     private let vendorTransactionGateway: VendorTransactionGateway?
+    private let onCreatePasskey: () -> Void
     private let onSignOut: () -> Void
 
     @State private var selectedRoute: String = "dashboard"
@@ -21,7 +22,7 @@ public struct MobileDashboardShellView: View {
     @State private var accountOpen: Bool = false
     @State private var shell: MobileNavigationShellScreenContract = MobileDashboardShellView.fallbackShell()
 
-    public init(navigationShellGateway: NavigationShellGateway? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, cartFeatureBridge: CartFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, vendorId: String? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorRuntimeGateway: VendorRuntimeGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil, onSignOut: @escaping () -> Void) {
+    public init(navigationShellGateway: NavigationShellGateway? = nil, attachmentFeatureBridge: AttachmentFeatureBridge? = nil, catalogFeatureBridge: CatalogFeatureBridge? = nil, cartFeatureBridge: CartFeatureBridge? = nil, pageFeatureBridge: PageFeatureBridge? = nil, vendorId: String? = nil, vendorProfileGateway: VendorProfileGateway? = nil, vendorRuntimeGateway: VendorRuntimeGateway? = nil, vendorSummaryGateway: VendorSummaryGateway? = nil, vendorStatementGateway: VendorStatementGateway? = nil, vendorPayoutGateway: VendorPayoutGateway? = nil, vendorTransactionGateway: VendorTransactionGateway? = nil, onCreatePasskey: @escaping () -> Void, onSignOut: @escaping () -> Void) {
         self.navigationShellGateway = navigationShellGateway
         self.attachmentFeatureBridge = attachmentFeatureBridge
         self.catalogFeatureBridge = catalogFeatureBridge
@@ -34,6 +35,7 @@ public struct MobileDashboardShellView: View {
         self.vendorStatementGateway = vendorStatementGateway
         self.vendorPayoutGateway = vendorPayoutGateway
         self.vendorTransactionGateway = vendorTransactionGateway
+        self.onCreatePasskey = onCreatePasskey
         self.onSignOut = onSignOut
     }
 
@@ -118,6 +120,10 @@ public struct MobileDashboardShellView: View {
             NavigationView {
                 List {
                     Section("Account") {
+                        Button("Create passkey") {
+                            accountOpen = false
+                            onCreatePasskey()
+                        }
                         ForEach(shell.accountQuick.filter { $0.visible }) { item in
                             row(item)
                                 .onTapGesture { handle(item) }

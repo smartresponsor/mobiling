@@ -5,6 +5,7 @@ struct SignInView: View {
     let onCreateAccess: () -> Void
     let onRecoverAccess: () -> Void
     let onStartAccess: (StartAuthRequest) async throws -> AuthSessionPayload?
+    let onPasskeySignIn: () async throws -> AuthSessionPayload?
     let onAccessSession: (AuthSessionPayload) -> Void
     @State private var email = ""
     @State private var password = ""
@@ -48,6 +49,21 @@ struct SignInView: View {
                     .textFieldStyle(.roundedBorder)
                 SecureField("Password", text: $password)
                     .textFieldStyle(.roundedBorder)
+                Button("Sign in with a passkey") {
+                    Task {
+                        statusMessage = nil
+                        do {
+                            if let payload = try await onPasskeySignIn() {
+                                onAccessSession(payload)
+                            } else {
+                                statusMessage = accessUnavailableMessage
+                            }
+                        } catch {
+                            statusMessage = "Passkey sign-in was cancelled or could not be completed."
+                        }
+                    }
+                }
+                .buttonStyle(.bordered)
             }
         }
     }

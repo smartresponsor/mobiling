@@ -6,12 +6,7 @@ struct ContentView: View {
 
     var body: some View {
         MobilingAppShell(
-            authFeatureBridge: AuthFeatureBridge(
-                gateway: HttpAuthSessionGateway(
-                    baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl,
-                    tokenStore: KeychainAccessTokenStore()
-                )
-            ),
+            authFeatureBridge: makeAuthFeatureBridge(),
             attachmentFeatureBridge: AttachmentFeatureBridge(
                 reader: HttpAttachmentGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
                 writer: HttpAttachmentGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
@@ -35,6 +30,19 @@ struct ContentView: View {
             vendorStatementGateway: HttpVendorStatementGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
             vendorPayoutGateway: HttpVendorPayoutGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl),
             vendorTransactionGateway: HttpVendorTransactionGateway(baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl)
+        )
+    }
+
+    @MainActor
+    private func makeAuthFeatureBridge() -> AuthFeatureBridge {
+        let gateway = HttpAuthSessionGateway(
+            baseUrl: MobileClientRuntimeConfig.mobileEdgeBaseUrl,
+            tokenStore: KeychainAccessTokenStore()
+        )
+
+        return AuthFeatureBridge(
+            gateway: gateway,
+            passkeyCoordinator: ApplePasskeyCoordinator(gateway: gateway)
         )
     }
 }

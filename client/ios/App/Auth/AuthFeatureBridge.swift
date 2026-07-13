@@ -4,9 +4,11 @@ import Foundation
 // App-level bridge for auth entry flow.
 public struct AuthFeatureBridge: Sendable {
     private let gateway: AuthSessionGateway
+    private let passkeyCoordinator: AccessPasskeyCoordinator
 
-    public init(gateway: AuthSessionGateway) {
+    public init(gateway: AuthSessionGateway, passkeyCoordinator: AccessPasskeyCoordinator) {
         self.gateway = gateway
+        self.passkeyCoordinator = passkeyCoordinator
     }
 
     public func start(request: StartAuthRequest) async throws -> AuthSessionPayload {
@@ -47,5 +49,13 @@ public struct AuthFeatureBridge: Sendable {
 
     public func resetRecovery(request: ResetRecoveryRequest) async throws -> AuthSessionPayload {
         try await ResetRecoveryUseCase(gateway: gateway)(request: request)
+    }
+
+    public func signInWithPasskey() async throws -> AuthSessionPayload {
+        try await passkeyCoordinator.signIn()
+    }
+
+    public func registerPasskey(name: String) async throws {
+        try await passkeyCoordinator.register(name: name)
     }
 }

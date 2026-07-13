@@ -48,6 +48,11 @@ public struct MobilingAppShell: View {
                     vendorStatementGateway: vendorStatementGateway,
                     vendorPayoutGateway: vendorPayoutGateway,
                     vendorTransactionGateway: vendorTransactionGateway,
+                    onCreatePasskey: {
+                        Task {
+                            try? await authFeatureBridge?.registerPasskey(name: "iPhone passkey")
+                        }
+                    },
                     onSignOut: { clearAccessSession() }
                 )
             case .welcome:
@@ -65,6 +70,10 @@ public struct MobilingAppShell: View {
                             return nil
                         }
                         return try await authFeatureBridge.start(request: request)
+                    },
+                    onPasskeySignIn: {
+                        guard let authFeatureBridge else { return nil }
+                        return try await authFeatureBridge.signInWithPasskey()
                     },
                     onAccessSession: { payload in applyAccessSession(payload) }
                 )

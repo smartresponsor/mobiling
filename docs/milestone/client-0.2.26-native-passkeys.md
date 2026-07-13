@@ -1,0 +1,24 @@
+# Client 0.2.26 Native Passkeys
+
+- Purpose: provide passwordless passkey authentication and authenticated passkey enrollment on Android and iOS.
+- Android:
+  - uses AndroidX Credential Manager and the Play Services credential provider;
+  - requests WebAuthn options from mobile-edge;
+  - returns native registration/assertion JSON without rewriting credential fields;
+  - exposes passkey sign-in from the sign-in form;
+  - exposes passkey enrollment from the authenticated Account sheet.
+- iOS:
+  - uses `AuthenticationServices` platform public-key credentials;
+  - targets iOS 16 or later;
+  - performs Base64URL conversion at the platform boundary;
+  - exposes passkey sign-in from the sign-in view;
+  - exposes passkey enrollment from the authenticated Account sheet.
+- Accessing remains the owner of challenge state, RP/origin validation, attestation/assertion verification, counters, revocation, and token issuance.
+- mobile-edge remains a transparent BFF for passkey ceremony payloads.
+- Production requirements:
+  - configure `ACCESSING_PASSKEY_RP_ID` and `ACCESSING_PASSKEY_ORIGIN`;
+  - publish Android Digital Asset Links for the application ID and signing certificate;
+  - publish Apple `webcredentials` associated-domain data and add the app entitlement;
+  - use HTTPS and a stable public relying-party domain.
+- External gates still required:
+  - Android `:app:assembleDebug` and device Credential Manager ceremony;

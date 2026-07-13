@@ -89,6 +89,31 @@ public struct HttpAuthSessionGateway: AuthRecoverySessionGateway {
         )
     }
 
+    public func requestPasskeyRegistrationOptions() async throws -> Data {
+        try await sendRawRequest(path: "/access/passkeys/registration/options", body: nil)
+    }
+
+    public func completePasskeyRegistration(name: String, credentialJSON: Data) async throws {
+        let credential = try JSONSerialization.jsonObject(with: credentialJSON)
+        _ = try await sendRawRequest(
+            path: "/access/passkeys/registration/complete",
+            body: ["name": name, "credential": credential]
+        )
+    }
+
+    public func requestPasskeyAuthenticationOptions() async throws -> Data {
+        try await sendRawRequest(path: "/access/passkeys/authentication/options", body: nil)
+    }
+
+    public func completePasskeyAuthentication(credentialJSON: Data) async throws -> AuthSessionPayload {
+        let credential = try JSONSerialization.jsonObject(with: credentialJSON)
+        return try await sendSessionRequest(
+            method: "POST",
+            path: "/access/passkeys/authentication/complete",
+            body: ["credential": credential]
+        )
+    }
+
     public func requestRecovery(request: RequestRecoveryRequest) async throws -> AuthSessionPayload {
         try await sendSessionRequest(
             method: "POST",
@@ -107,6 +132,37 @@ public struct HttpAuthSessionGateway: AuthRecoverySessionGateway {
                 "password": request.password,
             ]
         )
+    }
+
+    private func sendRawRequest(path: String, body: [String: Any]?) async throws -> Data {
+        guard let url = URL(string: normalizedBaseUrl() + path) else {
+            throw HttpAuthSessionGatewayError.invalidUrl
+        }
+
+        let stored = tokenStore.read()
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("iOS", forHTTPHeaderField: "X-Device-Name")
+        if let accessToken = stored.accessToken, !accessToken.isEmpty {
+            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        }
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        } else {
+            request.httpBody = Data()
+        }
+
+        let (data, response) = try await session.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw HttpAuthSessionGatewayError.invalidResponse
+        }
+        guard (200..<300).contains(httpResponse.statusCode) else {
+            throw HttpAuthSessionGatewayError.requestFailed(errorMessage(data: data, statusCode: httpResponse.statusCode))
+        }
+
+        return data
     }
 
     private func sendSessionRequest(
