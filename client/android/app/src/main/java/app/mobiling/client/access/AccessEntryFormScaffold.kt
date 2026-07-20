@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -46,16 +47,30 @@ internal fun AccessEntryFormScaffold(
         }
 
         if (status != null) {
-            Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            Text(
+                status,
+                modifier = Modifier.testTag("auth.status"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
 
-        Button(onClick = onPrimaryAction, modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = onPrimaryAction,
+            modifier = Modifier.fillMaxWidth().testTag("auth.primary"),
+        ) {
             Text(primaryActionLabel)
         }
-        OutlinedButton(onClick = onSecondaryAction, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = onSecondaryAction,
+            modifier = Modifier.fillMaxWidth().testTag("auth.secondary"),
+        ) {
             Text(secondaryActionLabel)
         }
-        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth().testTag("auth.back"),
+        ) {
             Text("Return to access welcome")
         }
     }
