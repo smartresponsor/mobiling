@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import android.util.Log
 import app.mobiling.client.auth.AccessAuthActions
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.contract.auth.session.AccessConfirmVerificationRequest
@@ -25,13 +26,27 @@ class AccessBehaviorTest {
     @Test(timeout = TEST_TIMEOUT_MILLIS)
     fun newUserRegistrationRoutesToVerification() {
         val auth = FakeAuthActions(registerPayload = verificationPayload())
+        step("set-shell:start")
         setShell(auth)
+        step("set-shell:done")
+        step("register-click:start")
         compose.onNodeWithTag("auth.welcome.register").performClick()
+        step("register-click:done")
+        step("company-input:start")
         compose.onNodeWithTag("auth.register.company").performTextInput("Example Company")
+        step("company-input:done")
+        step("email-input:start")
         compose.onNodeWithTag("auth.register.email").performTextInput("new@example.test")
+        step("email-input:done")
+        step("password-input:start")
         compose.onNodeWithTag("auth.register.password").performTextInput("valid-password")
+        step("password-input:done")
+        step("submit-click:start")
         compose.onNodeWithTag("auth.primary").performClick()
+        step("submit-click:done")
+        step("verification-assert:start")
         compose.onNodeWithTag("auth.verification.code").assertIsDisplayed()
+        step("verification-assert:done")
         assertEquals("new@example.test", auth.lastRegister?.email)
     }
 
@@ -72,6 +87,10 @@ class AccessBehaviorTest {
     fun restoredSessionOpensDashboard() {
         setShell(FakeAuthActions(restorePayload = authenticatedPayload()))
         compose.onNodeWithTag("dashboard.title").assertIsDisplayed()
+    }
+
+    private fun step(name: String) {
+        Log.i(TEST_LOG_TAG, name)
     }
 
     private fun setShell(auth: AccessAuthActions) {
@@ -120,6 +139,7 @@ class AccessBehaviorTest {
 
     companion object {
         private const val TEST_TIMEOUT_MILLIS = 30_000L
+        private const val TEST_LOG_TAG = "MobilingBehavior"
 
         private fun authenticatedPayload() = payload("authenticated", true, false)
         private fun verificationPayload() = payload("verification_pending", false, true)

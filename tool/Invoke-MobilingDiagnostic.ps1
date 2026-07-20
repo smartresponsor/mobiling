@@ -271,7 +271,7 @@ Add-Stage -Name "behavior-test" -Ok $behaviorPassed -ExitCode $behaviorCode -Log
 if (-not $behaviorPassed) {
     $behaviorLogcat = Join-Path $runDir "behavior-logcat.txt"
     Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial logcat -b all -d -v threadtime" -LogPath $behaviorLogcat | Out-Null
-    Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial logcat -b all -d -v threadtime AndroidRuntime:E DEBUG:E libc:E ActivityManager:I ActivityTaskManager:I TestRunner:I AndroidJUnitRunner:I *:S" -LogPath (Join-Path $runDir "behavior-crash-filtered.txt") | Out-Null
+    Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial logcat -b all -d -v threadtime AndroidRuntime:E DEBUG:E libc:E ActivityManager:I ActivityTaskManager:I TestRunner:I AndroidJUnitRunner:I MobilingBehavior:I *:S" -LogPath (Join-Path $runDir "behavior-crash-filtered.txt") | Out-Null
     Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial shell dumpsys activity processes" -LogPath (Join-Path $runDir "behavior-processes.txt") | Out-Null
     Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial shell dumpsys package $appId" -LogPath (Join-Path $runDir "behavior-package-app.txt") | Out-Null
     Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial shell dumpsys package $testAppId" -LogPath (Join-Path $runDir "behavior-package-test.txt") | Out-Null
