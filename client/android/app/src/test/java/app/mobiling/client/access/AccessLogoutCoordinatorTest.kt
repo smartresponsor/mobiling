@@ -29,3 +29,4 @@ class AccessLogoutCoordinatorTest {
 
         assertEquals(AccessScreen.Welcome, screen)
     }
+}
