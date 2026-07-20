@@ -177,20 +177,39 @@ Start-Sleep -Seconds 5
 
 & $adb -s $Serial shell pidof $appId *>&1 |
     Tee-Object -FilePath (Join-Path $runDir "pid.log")
-$pid = (Get-Content (Join-Path $runDir "pid.log") -Raw).Trim()
-Add-Stage -Name "process" -Ok ([bool]$pid) -ExitCode $(if ($pid) { 0 } else { 1 }) -LogFile (Join-Path $runDir "pid.log") -Detail $pid
+$appProcessId = (Get-Content (Join-Path $runDir "pid.log") -Raw).Trim()
+Add-Stage -Name "process" -Ok ([bool]$appProcessId) -ExitCode $(if ($appProcessId) { 0 } else { 1 }) -LogFile (Join-Path $runDir "pid.log") -Detail $appProcessId
 
 & $adb -s $Serial shell dumpsys window *>&1 |
     Set-Content (Join-Path $runDir "window.txt") -Encoding UTF8
 
-& $adb -s $Serial shell uiautomator dump /sdcard/mobiling-window.xml *>&1 |
-    Set-Content (Join-Path $runDir "uiautomator.log") -Encoding UTF8
-& $adb -s $Serial pull /sdcard/mobiling-window.xml (Join-Path $runDir "window.xml") *>&1 |
-    Add-Content (Join-Path $runDir "uiautomator.log")
+$uiAutomatorLog = Join-Path $runDir "uiautomator.log"
+$previousErrorActionPreference = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+try {
+    & $adb -s $Serial shell uiautomator dump /sdcard/mobiling-window.xml *>&1 |
+        Set-Content $uiAutomatorLog -Encoding UTF8
+    $uiDumpCode = $LASTEXITCODE
+
+    if ($uiDumpCode -eq 0) {
+        & $adb -s $Serial pull /sdcard/mobiling-window.xml (Join-Path $runDir "window.xml") *>&1 |
+            Add-Content $uiAutomatorLog
+        $uiPullCode = $LASTEXITCODE
+    }
+    else {
+        $uiPullCode = 1
+    }
+}
+finally {
+    $ErrorActionPreference = $previousErrorActionPreference
+}
+
+$uiAutomatorOk = ($uiDumpCode -eq 0 -and $uiPullCode -eq 0 -and (Test-Path (Join-Path $runDir "window.xml")))
+Add-Stage -Name "ui-hierarchy" -Ok $uiAutomatorOk -ExitCode $(if ($uiAutomatorOk) { 0 } else { 1 }) -LogFile $uiAutomatorLog -Detail $(if ($uiAutomatorOk) { "captured" } else { "optional MIUI uiautomator failure" })
 
 & $adb -s $Serial exec-out screencap -p > (Join-Path $runDir "screenshot.png")
 
-& $adb -s $Serial logcat -d -v threadtime *>&1 |
+& $adb -s $Serial logcat -d --pid=$appProcessId -v threadtime *>&1 |
     Set-Content (Join-Path $runDir "logcat.txt") -Encoding UTF8
 
 $fatalPattern = "FATAL EXCEPTION|AndroidRuntime|ANR in |Process: app\.mobiling\.client|Caused by:"
@@ -204,7 +223,7 @@ Add-Stage -Name "runtime-fatal-scan" -Ok ($fatalCount -eq 0) -ExitCode $(if ($fa
 & $adb -s $Serial shell dumpsys package $appId *>&1 |
     Set-Content (Join-Path $runDir "package.txt") -Encoding UTF8
 
-if ($launchCode -ne 0 -or -not $pid -or $fatalCount -gt 0) {
+if ($launchCode -ne 0 -or -not $appProcessId -or $fatalCount -gt 0) {
     Save-Summary -Status "RED_RUNTIME"
     Write-Host "RED: $runDir"
     exit 1
