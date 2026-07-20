@@ -11,7 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.mobiling.client.attachment.AttachmentFeatureBridge
-import app.mobiling.client.auth.AccessAuthFeatureBridge
+import app.mobiling.client.auth.AccessAuthActions
 import app.mobiling.client.catalog.CatalogFeatureBridge
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.cart.CartFeatureBridge
@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun MobilingAppShell(
-    accessAuthFeatureBridge: AccessAuthFeatureBridge? = null,
+    accessAuthFeatureBridge: AccessAuthActions? = null,
     cartFeatureBridge: CartFeatureBridge? = null,
     catalogFeatureBridge: CatalogFeatureBridge? = null,
     attachmentFeatureBridge: AttachmentFeatureBridge? = null,

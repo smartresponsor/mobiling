@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import app.mobiling.client.auth.safeAccessMessage
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.contract.auth.session.AccessStartAuthRequest
 import kotlinx.coroutines.launch
@@ -52,8 +53,8 @@ fun SignInScreen(
                     } else {
                         onAccessSession(payload)
                     }
-                } catch (_: Exception) {
-                    status = "Access session could not be started."
+                } catch (exception: Exception) {
+                    status = exception.safeAccessMessage("Access session could not be started.")
                 }
             }
         },

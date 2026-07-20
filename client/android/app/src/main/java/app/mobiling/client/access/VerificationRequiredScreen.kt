@@ -11,6 +11,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import app.mobiling.client.auth.safeAccessMessage
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.contract.auth.session.AccessConfirmVerificationRequest
 import kotlinx.coroutines.launch
@@ -37,8 +39,8 @@ fun VerificationRequiredScreen(
                 try {
                     val payload = onConfirmVerification(AccessConfirmVerificationRequest(code.trim()))
                     if (payload == null) status = AccessUnavailableMessage else onAccessSession(payload)
-                } catch (_: Exception) {
-                    status = "Verification could not be completed."
+                } catch (exception: Exception) {
+                    status = exception.safeAccessMessage("Verification could not be completed.")
                 }
             }
         },
@@ -51,8 +53,8 @@ fun VerificationRequiredScreen(
                         onAccessSession(payload)
                         status = "A new verification code was sent."
                     }
-                } catch (_: Exception) {
-                    status = "Verification code could not be resent."
+                } catch (exception: Exception) {
+                    status = exception.safeAccessMessage("Verification code could not be resent.")
                 }
             }
         },
@@ -62,7 +64,7 @@ fun VerificationRequiredScreen(
         OutlinedTextField(
             value = code,
             onValueChange = { code = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("auth.verification.code"),
             label = { Text("Verification code") },
             singleLine = true,
         )

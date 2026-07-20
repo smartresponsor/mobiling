@@ -11,6 +11,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import app.mobiling.client.auth.safeAccessMessage
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.contract.auth.session.AccessRegisterAuthRequest
 import kotlinx.coroutines.launch
@@ -50,8 +52,8 @@ fun RegisterAccessScreen(
                     } else {
                         onAccessSession(payload)
                     }
-                } catch (_: Exception) {
-                    status = "Access could not be created."
+                } catch (exception: Exception) {
+                    status = exception.safeAccessMessage("Access could not be created.")
                 }
             }
         },
@@ -62,21 +64,21 @@ fun RegisterAccessScreen(
         OutlinedTextField(
             value = companyName,
             onValueChange = { companyName = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("auth.register.company"),
             label = { Text("Company name") },
             singleLine = true,
         )
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("auth.register.email"),
             label = { Text("Email") },
             singleLine = true,
         )
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("auth.register.password"),
             label = { Text("Password") },
             singleLine = true,
         )

@@ -126,6 +126,21 @@ if ([int]$unitTestCode -ne 0) {
     exit 1
 }
 
+$env:ANDROID_SERIAL = $Serial
+$behaviorCode = @(Invoke-Logged -Name "behavior-test" -FilePath $gradle -Arguments @(':app:connectedDebugAndroidTest', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
+$behaviorResultRoot = Join-Path $android "app\build\outputs\androidTest-results\connected"
+$behaviorReportRoot = Join-Path $android "app\build\reports\androidTests\connected"
+if (Test-Path $behaviorResultRoot) {
+    Copy-Item $behaviorResultRoot (Join-Path $runDir "androidTest-results") -Recurse -Force
+}
+if (Test-Path $behaviorReportRoot) {
+    Copy-Item $behaviorReportRoot (Join-Path $runDir "androidTest-report") -Recurse -Force
+}
+if ([int]$behaviorCode -ne 0) {
+    Save-Summary -Status "RED_BEHAVIOR_TEST"
+    exit 1
+}
+
 if (-not $SkipLint) {
     $lintCode = @(Invoke-Logged -Name "lint" -FilePath $gradle -Arguments @(':app:lintDebug', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
     if ([int]$lintCode -ne 0) {

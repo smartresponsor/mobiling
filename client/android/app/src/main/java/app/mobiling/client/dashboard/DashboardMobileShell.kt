@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.mobiling.client.attachment.AttachmentFeatureBridge
@@ -98,7 +99,10 @@ fun DashboardMobileShell(
                     }
                 },
                 actions = {
-                    TextButton(onClick = { accountOpen = true }) {
+                    TextButton(
+                        onClick = { accountOpen = true },
+                        modifier = Modifier.testTag("dashboard.account"),
+                    ) {
                         Text("Account")
                     }
                 },
@@ -213,6 +217,7 @@ private fun DashboardContent(
                     else -> "Dashboard"
                 },
                 fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("dashboard.title"),
             )
         }
 
@@ -322,9 +327,9 @@ private fun ShellSection(
                         )
                     }
                 },
-                modifier = Modifier.clickable(enabled = item.enabled) {
-                    onItemClick(item)
-                },
+                modifier = Modifier
+                    .testTag("navigation.${item.key}")
+                    .clickable(enabled = item.enabled) { onItemClick(item) },
             )
         }
     }
