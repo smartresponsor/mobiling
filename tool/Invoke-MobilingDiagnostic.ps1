@@ -1,0 +1,214 @@
+param(
+    [string]$Workspace = "D:\PhpstormProjects\www\Mobiling",
+    [string]$Serial = "14a7d7fc",
+    [switch]$SkipInstall,
+    [switch]$SkipLint
+)
+
+$ErrorActionPreference = "Stop"
+Set-StrictMode -Version Latest
+
+$android = Join-Path $Workspace "client\android"
+$gradle = Join-Path $android "gradlew.bat"
+$apk = Join-Path $android "app\build\outputs\apk\debug\app-debug.apk"
+$appId = "app.mobiling.client"
+$component = "$appId/.MainActivity"
+
+$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$runDir = Join-Path $Workspace "watchdog\runtime\one-shot\$stamp"
+New-Item -ItemType Directory -Path $runDir -Force | Out-Null
+
+$summary = [ordered]@{
+    generatedAt = (Get-Date).ToString("o")
+    workspace = $Workspace
+    serial = $Serial
+    device = $null
+    androidVersion = $null
+    stages = @()
+    status = "RUNNING"
+    firstFailure = $null
+}
+
+function Add-Stage {
+    param(
+        [string]$Name,
+        [bool]$Ok,
+        [int]$ExitCode,
+        [string]$LogFile,
+        [string]$Detail = ""
+    )
+
+    $script:summary.stages += [ordered]@{
+        name = $Name
+        ok = $Ok
+        exitCode = $ExitCode
+        logFile = $LogFile
+        detail = $Detail
+    }
+
+    if (-not $Ok -and -not $script:summary.firstFailure) {
+        $script:summary.firstFailure = $Name
+    }
+}
+
+function Invoke-Logged {
+    param(
+        [string]$Name,
+        [string]$FilePath,
+        [string[]]$Arguments,
+        [string]$WorkingDirectory
+    )
+
+    $logPath = Join-Path $runDir "$Name.log"
+
+    Push-Location $WorkingDirectory
+    try {
+        & $FilePath @Arguments *>&1 | Tee-Object -FilePath $logPath | Out-Host
+        $code = $LASTEXITCODE
+    }
+    finally {
+        Pop-Location
+    }
+
+    Add-Stage -Name $Name -Ok ($code -eq 0) -ExitCode $code -LogFile $logPath
+    return $code
+}
+
+function Save-Summary {
+    param([string]$Status)
+
+    $summary.status = $Status
+    $summary.completedAt = (Get-Date).ToString("o")
+    $summaryPath = Join-Path $runDir "report.json"
+    $summary | ConvertTo-Json -Depth 10 | Set-Content $summaryPath -Encoding UTF8
+
+    @"
+Mobiling one-shot diagnostic run
+
+Status: $Status
+Run directory: $runDir
+First failure: $($summary.firstFailure)
+Generated: $($summary.generatedAt)
+Completed: $($summary.completedAt)
+"@ | Set-Content (Join-Path $runDir "summary.txt") -Encoding UTF8
+}
+
+if (-not (Test-Path $gradle)) {
+    throw "Gradle wrapper not found: $gradle"
+}
+
+$adbCommand = Get-Command adb.exe -ErrorAction Stop
+$adb = $adbCommand.Source
+
+$deviceLog = Join-Path $runDir "adb-devices.log"
+& $adb devices -l *>&1 | Tee-Object -FilePath $deviceLog
+$deviceCode = $LASTEXITCODE
+$deviceReady = Select-String -Path $deviceLog -Pattern ("^" + [regex]::Escape($Serial) + "\s+device\b") -Quiet
+Add-Stage -Name "adb-device" -Ok $deviceReady -ExitCode $deviceCode -LogFile $deviceLog
+
+if (-not $deviceReady) {
+    Save-Summary -Status "BLOCKED_DEVICE_NOT_READY"
+    throw "ADB device $Serial is not ready. See $deviceLog"
+}
+
+$summary.device = (& $adb -s $Serial shell getprop ro.product.model).Trim()
+$summary.androidVersion = (& $adb -s $Serial shell getprop ro.build.version.release).Trim()
+
+$compileCode = @(Invoke-Logged -Name "compile" -FilePath $gradle -Arguments @(':app:compileDebugKotlin', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
+if ([int]$compileCode -ne 0) {
+    Save-Summary -Status "RED_COMPILE"
+    exit 1
+}
+
+$unitTestCode = @(Invoke-Logged -Name "unit-test" -FilePath $gradle -Arguments @('testDebugUnitTest', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
+if ([int]$unitTestCode -ne 0) {
+    Save-Summary -Status "RED_UNIT_TEST"
+    exit 1
+}
+
+if (-not $SkipLint) {
+    $lintCode = @(Invoke-Logged -Name "lint" -FilePath $gradle -Arguments @(':app:lintDebug', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
+    if ([int]$lintCode -ne 0) {
+        Save-Summary -Status "RED_LINT"
+        exit 1
+    }
+}
+
+$assembleCode = @(Invoke-Logged -Name "assemble" -FilePath $gradle -Arguments @(':app:assembleDebug', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
+if ([int]$assembleCode -ne 0) {
+    Save-Summary -Status "RED_ASSEMBLE"
+    exit 1
+}
+
+if (-not (Test-Path $apk)) {
+    Add-Stage -Name "apk-exists" -Ok $false -ExitCode 1 -LogFile "" -Detail $apk
+    Save-Summary -Status "RED_APK_NOT_FOUND"
+    exit 1
+}
+
+Copy-Item $apk (Join-Path $runDir "app-debug.apk") -Force
+Get-FileHash $apk -Algorithm SHA256 |
+    Format-List |
+    Out-File (Join-Path $runDir "apk-sha256.txt") -Encoding utf8
+
+if (-not $SkipInstall) {
+    & $adb -s $Serial install -r $apk *>&1 |
+        Tee-Object -FilePath (Join-Path $runDir "install.log")
+    $installCode = $LASTEXITCODE
+    Add-Stage -Name "install" -Ok ($installCode -eq 0) -ExitCode $installCode -LogFile (Join-Path $runDir "install.log")
+
+    if ($installCode -ne 0) {
+        Save-Summary -Status "RED_INSTALL"
+        exit 1
+    }
+}
+
+& $adb -s $Serial logcat -c
+
+& $adb -s $Serial shell am force-stop $appId
+Start-Sleep -Milliseconds 500
+
+& $adb -s $Serial shell am start -W -n $component *>&1 |
+    Tee-Object -FilePath (Join-Path $runDir "launch.log")
+$launchCode = $LASTEXITCODE
+Add-Stage -Name "launch" -Ok ($launchCode -eq 0) -ExitCode $launchCode -LogFile (Join-Path $runDir "launch.log")
+
+Start-Sleep -Seconds 5
+
+& $adb -s $Serial shell pidof $appId *>&1 |
+    Tee-Object -FilePath (Join-Path $runDir "pid.log")
+$pid = (Get-Content (Join-Path $runDir "pid.log") -Raw).Trim()
+Add-Stage -Name "process" -Ok ([bool]$pid) -ExitCode $(if ($pid) { 0 } else { 1 }) -LogFile (Join-Path $runDir "pid.log") -Detail $pid
+
+& $adb -s $Serial shell dumpsys window *>&1 |
+    Set-Content (Join-Path $runDir "window.txt") -Encoding UTF8
+
+& $adb -s $Serial shell uiautomator dump /sdcard/mobiling-window.xml *>&1 |
+    Set-Content (Join-Path $runDir "uiautomator.log") -Encoding UTF8
+& $adb -s $Serial pull /sdcard/mobiling-window.xml (Join-Path $runDir "window.xml") *>&1 |
+    Add-Content (Join-Path $runDir "uiautomator.log")
+
+& $adb -s $Serial exec-out screencap -p > (Join-Path $runDir "screenshot.png")
+
+& $adb -s $Serial logcat -d -v threadtime *>&1 |
+    Set-Content (Join-Path $runDir "logcat.txt") -Encoding UTF8
+
+$fatalPattern = "FATAL EXCEPTION|AndroidRuntime|ANR in |Process: app\.mobiling\.client|Caused by:"
+Select-String -Path (Join-Path $runDir "logcat.txt") -Pattern $fatalPattern |
+    ForEach-Object { $_.Line } |
+    Set-Content (Join-Path $runDir "fatal.txt") -Encoding UTF8
+
+$fatalCount = @(Get-Content (Join-Path $runDir "fatal.txt") -ErrorAction SilentlyContinue).Count
+Add-Stage -Name "runtime-fatal-scan" -Ok ($fatalCount -eq 0) -ExitCode $(if ($fatalCount -eq 0) { 0 } else { 1 }) -LogFile (Join-Path $runDir "fatal.txt") -Detail "fatalCount=$fatalCount"
+
+& $adb -s $Serial shell dumpsys package $appId *>&1 |
+    Set-Content (Join-Path $runDir "package.txt") -Encoding UTF8
+
+if ($launchCode -ne 0 -or -not $pid -or $fatalCount -gt 0) {
+    Save-Summary -Status "RED_RUNTIME"
+    Write-Host "RED: $runDir"
+    exit 1
+}
+
+Save-Summary -Status "GREEN"
+Write-Host "GREEN: $runDir"

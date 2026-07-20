@@ -1,0 +1,6 @@
+{
+  "apiVersion": 1,
+  "name": "mobiling-build-watchdog",
+  "enabled": true,
+  "entrypoint": "index.mjs"
+}

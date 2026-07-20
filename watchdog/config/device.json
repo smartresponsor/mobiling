@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "adb": "adb",
+  "serial": "14a7d7fc",
+  "serialEnvironment": "MOBILING_ANDROID_DEVICE_SERIAL",
+  "applicationId": "app.mobiling.client",
+  "activity": ".MainActivity",
+  "apk": "client/android/app/build/outputs/apk/debug/app-debug.apk",
+  "launchWaitMs": 4000,
+  "installAfterGreenBuild": true,
+  "launchAfterInstall": true,
+  "collectLogcat": true,
+  "captureScreenshot": true,
+  "runSmoke": false,
+  "allowDataClear": false,
+  "allowUninstall": false,
+  "allowPermissionGrant": false,
+  "allowUiInput": false
+}

@@ -1,0 +1,9 @@
+{
+  "name": "mobiling-watchdog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check index.mjs && node --check device.mjs && node --test test/*.test.mjs",
+    "start": "node standalone.mjs"
+  }
+}

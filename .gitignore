@@ -12,3 +12,4 @@ mobile-edge/var/
 mobile-edge/.console-mcp/
 .codebase-memory/
 .mobile-cookie.txt
+watchdog/runtime/

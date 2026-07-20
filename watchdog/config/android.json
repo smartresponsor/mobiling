@@ -1,0 +1,10 @@
+{
+  "workspace": "..",
+  "watchRoot": "client/android",
+  "debounceMs": 2500,
+  "fastGate": [":app:compileDebugKotlin", "--console=plain", "--stacktrace"],
+  "buildGate": [":app:assembleDebug", "--console=plain", "--stacktrace"],
+  "extensions": [".kt", ".java", ".xml", ".gradle", ".kts", ".properties"],
+  "ignoredSegments": [".gradle", "build"],
+  "approvalMode": "required"
+}
