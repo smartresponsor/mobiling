@@ -116,6 +116,32 @@ function Invoke-AdbInstall {
     return $process.ExitCode
 }
 
+function Invoke-NativeCapture {
+    param(
+        [string]$Executable,
+        [string]$Arguments,
+        [string]$LogPath
+    )
+
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $Executable
+    $startInfo.Arguments = $Arguments
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.CreateNoWindow = $true
+
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $startInfo
+    [void]$process.Start()
+    $stdout = $process.StandardOutput.ReadToEnd()
+    $stderr = $process.StandardError.ReadToEnd()
+    $process.WaitForExit()
+
+    ($stdout + $stderr).TrimEnd() | Set-Content $LogPath -Encoding UTF8
+    return $process.ExitCode
+}
+
 function Save-Summary {
     param([string]$Status)
 
@@ -243,14 +269,12 @@ $behaviorPassed = (
 $behaviorCode = if ($behaviorPassed) { 0 } else { 1 }
 Add-Stage -Name "behavior-test" -Ok $behaviorPassed -ExitCode $behaviorCode -LogFile $behaviorLog -Detail "direct-am-instrument"
 if (-not $behaviorPassed) {
-    & $adb -s $Serial logcat -d -v threadtime *>&1 |
-        Set-Content (Join-Path $runDir "behavior-logcat.txt") -Encoding UTF8
-    & $adb -s $Serial shell dumpsys activity processes *>&1 |
-        Set-Content (Join-Path $runDir "behavior-processes.txt") -Encoding UTF8
-    & $adb -s $Serial shell dumpsys package $appId *>&1 |
-        Set-Content (Join-Path $runDir "behavior-package-app.txt") -Encoding UTF8
-    & $adb -s $Serial shell dumpsys package $testAppId *>&1 |
-        Set-Content (Join-Path $runDir "behavior-package-test.txt") -Encoding UTF8
+    $behaviorLogcat = Join-Path $runDir "behavior-logcat.txt"
+    Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial logcat -b all -d -v threadtime" -LogPath $behaviorLogcat | Out-Null
+    Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial logcat -b all -d -v threadtime AndroidRuntime:E DEBUG:E libc:E ActivityManager:I ActivityTaskManager:I TestRunner:I AndroidJUnitRunner:I *:S" -LogPath (Join-Path $runDir "behavior-crash-filtered.txt") | Out-Null
+    Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial shell dumpsys activity processes" -LogPath (Join-Path $runDir "behavior-processes.txt") | Out-Null
+    Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial shell dumpsys package $appId" -LogPath (Join-Path $runDir "behavior-package-app.txt") | Out-Null
+    Invoke-NativeCapture -Executable $adb -Arguments "-s $Serial shell dumpsys package $testAppId" -LogPath (Join-Path $runDir "behavior-package-test.txt") | Out-Null
     Add-Stage -Name "behavior-crash-evidence" -Ok $false -ExitCode 1 -LogFile (Join-Path $runDir "behavior-logcat.txt") -Detail "Captured logcat, process state, and package state after instrumentation failure."
     Save-Summary -Status "RED_BEHAVIOR_TEST"
     exit 1
