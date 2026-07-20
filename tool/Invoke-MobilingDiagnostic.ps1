@@ -11,7 +11,10 @@ Set-StrictMode -Version Latest
 $android = Join-Path $Workspace "client\android"
 $gradle = Join-Path $android "gradlew.bat"
 $apk = Join-Path $android "app\build\outputs\apk\debug\app-debug.apk"
+$testApk = Join-Path $android "app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk"
 $appId = "app.mobiling.client"
+$testAppId = "app.mobiling.client.test"
+$instrumentation = "$testAppId/androidx.test.runner.AndroidJUnitRunner"
 $component = "$appId/.MainActivity"
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
@@ -136,25 +139,76 @@ $env:ANDROID_SERIAL = $Serial
 & $adb -s $Serial shell settings put global window_animation_scale 0 | Out-Null
 & $adb -s $Serial shell settings put global transition_animation_scale 0 | Out-Null
 & $adb -s $Serial shell settings put global animator_duration_scale 0 | Out-Null
-$behaviorCode = @(Invoke-Logged -Name "behavior-test" -FilePath $gradle -Arguments @(':app:connectedDebugAndroidTest', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
-$behaviorResultRoot = Join-Path $android "app\build\outputs\androidTest-results\connected"
-$behaviorReportRoot = Join-Path $android "app\build\reports\androidTests\connected"
-if (Test-Path $behaviorResultRoot) {
-    Copy-Item $behaviorResultRoot (Join-Path $runDir "androidTest-results") -Recurse -Force
+
+$behaviorBuildCode = @(Invoke-Logged -Name "behavior-build" -FilePath $gradle -Arguments @(':app:assembleDebug', ':app:assembleDebugAndroidTest', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
+if ([int]$behaviorBuildCode -ne 0 -or -not (Test-Path $apk) -or -not (Test-Path $testApk)) {
+    Save-Summary -Status "RED_BEHAVIOR_BUILD"
+    exit 1
 }
-if (Test-Path $behaviorReportRoot) {
-    Copy-Item $behaviorReportRoot (Join-Path $runDir "androidTest-report") -Recurse -Force
-}
-if ([int]$behaviorCode -ne 0) {
-    $behaviorLog = Join-Path $runDir "behavior-test.log"
-    $installRestricted = (Test-Path $behaviorLog) -and (Select-String -Path $behaviorLog -Pattern "INSTALL_FAILED_USER_RESTRICTED|Install canceled by user" -Quiet)
-    if ($installRestricted) {
-        Add-Stage -Name "behavior-device-install-policy" -Ok $false -ExitCode $behaviorCode -LogFile $behaviorLog -Detail "Enable MIUI Developer options: Install via USB and USB debugging (Security settings), then accept the device install prompt."
+
+$behaviorCacheDir = Join-Path $Workspace "watchdog\runtime\device-cache"
+New-Item -ItemType Directory -Path $behaviorCacheDir -Force | Out-Null
+$behaviorCacheFile = Join-Path $behaviorCacheDir "$Serial-auth-instrumentation.json"
+$appHash = (Get-FileHash $apk -Algorithm SHA256).Hash
+$testHash = (Get-FileHash $testApk -Algorithm SHA256).Hash
+$installedApp = (& $adb -s $Serial shell pm path $appId 2>$null) -match '^package:'
+$installedTest = (& $adb -s $Serial shell pm path $testAppId 2>$null) -match '^package:'
+$cachedHashes = if (Test-Path $behaviorCacheFile) { Get-Content $behaviorCacheFile -Raw | ConvertFrom-Json } else { $null }
+$installRequired = -not $installedApp -or -not $installedTest -or -not $cachedHashes -or $cachedHashes.appHash -ne $appHash -or $cachedHashes.testHash -ne $testHash
+
+if ($installRequired) {
+    $behaviorInstallLog = Join-Path $runDir "behavior-install.log"
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & $adb -s $Serial install -r -t $apk *>&1 | Tee-Object -FilePath $behaviorInstallLog | Out-Host
+        $appInstallCode = $LASTEXITCODE
+        if ($appInstallCode -eq 0) {
+            & $adb -s $Serial install -r -t $testApk *>&1 | Tee-Object -FilePath $behaviorInstallLog -Append | Out-Host
+            $testInstallCode = $LASTEXITCODE
+        }
+        else {
+            $testInstallCode = 1
+        }
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+
+    $behaviorInstallOk = $appInstallCode -eq 0 -and $testInstallCode -eq 0
+    Add-Stage -Name "behavior-install" -Ok $behaviorInstallOk -ExitCode $(if ($behaviorInstallOk) { 0 } else { 1 }) -LogFile $behaviorInstallLog -Detail "cached=$false"
+    if (-not $behaviorInstallOk) {
         Save-Summary -Status "BLOCKED_DEVICE_INSTALL_RESTRICTED"
+        exit 1
     }
-    else {
-        Save-Summary -Status "RED_BEHAVIOR_TEST"
-    }
+
+    [ordered]@{ appHash = $appHash; testHash = $testHash; installedAt = (Get-Date).ToString('o') } |
+        ConvertTo-Json | Set-Content $behaviorCacheFile -Encoding UTF8
+}
+else {
+    Add-Stage -Name "behavior-install" -Ok $true -ExitCode 0 -LogFile "" -Detail "cached=$true"
+}
+
+$behaviorLog = Join-Path $runDir "behavior-test.log"
+$previousErrorActionPreference = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+try {
+    & $adb -s $Serial shell am instrument -w -r $instrumentation *>&1 | Tee-Object -FilePath $behaviorLog | Out-Host
+    $instrumentCommandCode = $LASTEXITCODE
+}
+finally {
+    $ErrorActionPreference = $previousErrorActionPreference
+}
+
+$behaviorPassed = (
+    $instrumentCommandCode -eq 0 -and
+    (Select-String -Path $behaviorLog -Pattern '^OK \(' -Quiet) -and
+    -not (Select-String -Path $behaviorLog -Pattern 'FAILURES!!!|Process crashed|INSTRUMENTATION_FAILED|shortMsg=' -Quiet)
+)
+$behaviorCode = if ($behaviorPassed) { 0 } else { 1 }
+Add-Stage -Name "behavior-test" -Ok $behaviorPassed -ExitCode $behaviorCode -LogFile $behaviorLog -Detail "direct-am-instrument"
+if (-not $behaviorPassed) {
+    Save-Summary -Status "RED_BEHAVIOR_TEST"
     exit 1
 }
 
@@ -183,17 +237,7 @@ Get-FileHash $apk -Algorithm SHA256 |
     Format-List |
     Out-File (Join-Path $runDir "apk-sha256.txt") -Encoding utf8
 
-if (-not $SkipInstall) {
-    & $adb -s $Serial install -r $apk *>&1 |
-        Tee-Object -FilePath (Join-Path $runDir "install.log")
-    $installCode = $LASTEXITCODE
-    Add-Stage -Name "install" -Ok ($installCode -eq 0) -ExitCode $installCode -LogFile (Join-Path $runDir "install.log")
-
-    if ($installCode -ne 0) {
-        Save-Summary -Status "RED_INSTALL"
-        exit 1
-    }
-}
+Add-Stage -Name "install" -Ok $true -ExitCode 0 -LogFile "" -Detail "satisfied-by-behavior-install-cache"
 
 & $adb -s $Serial logcat -c
 

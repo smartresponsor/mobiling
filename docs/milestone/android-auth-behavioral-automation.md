@@ -32,17 +32,20 @@ Messages are limited to one line and 240 characters. Passwords and tokens are ne
 
 1. Kotlin compilation.
 2. Unit tests.
-3. `:app:connectedDebugAndroidTest`.
-4. Lint.
-5. Debug assembly.
-6. APK installation and cold launch.
-7. App-PID-filtered runtime fatal scan.
+3. App and instrumentation APK assembly.
+4. SHA-256-aware device installation only when either APK changes.
+5. Direct `adb shell am instrument` execution without UTP reinstall/uninstall.
+6. Lint.
+7. Debug assembly and cold launch.
+8. App-PID-filtered runtime fatal scan.
 
-Instrumentation evidence is copied into each one-shot directory:
+Instrumentation evidence is written into each one-shot directory:
 
-- `androidTest-results/`
-- `androidTest-report/`
+- `behavior-build.log`
+- `behavior-install.log` when APK hashes change
 - `behavior-test.log`
+
+Installed APK hashes are cached per device under `watchdog/runtime/device-cache/`. This avoids the MIUI package-installer and Play Protect race that can remove the application after UTP has already started instrumentation.
 
 ## Command
 
