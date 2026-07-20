@@ -80,6 +80,42 @@ function Invoke-Logged {
     return $code
 }
 
+function Invoke-AdbInstall {
+    param(
+        [string]$ApkPath,
+        [string]$LogPath,
+        [switch]$Append
+    )
+
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $adb
+    $startInfo.Arguments = "-s $Serial install -r -t `"$ApkPath`""
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.CreateNoWindow = $true
+
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $startInfo
+    [void]$process.Start()
+    $stdout = $process.StandardOutput.ReadToEnd()
+    $stderr = $process.StandardError.ReadToEnd()
+    $process.WaitForExit()
+
+    $output = ($stdout + $stderr).TrimEnd()
+    if ($output) {
+        $output | Out-Host
+        if ($Append) {
+            $output | Add-Content $LogPath -Encoding UTF8
+        }
+        else {
+            $output | Set-Content $LogPath -Encoding UTF8
+        }
+    }
+
+    return $process.ExitCode
+}
+
 function Save-Summary {
     param([string]$Status)
 
@@ -158,27 +194,25 @@ $installRequired = -not $installedApp -or -not $installedTest -or -not $cachedHa
 
 if ($installRequired) {
     $behaviorInstallLog = Join-Path $runDir "behavior-install.log"
-    $previousErrorActionPreference = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    try {
-        & $adb -s $Serial install -r -t $apk *>&1 | Tee-Object -FilePath $behaviorInstallLog | Out-Host
-        $appInstallCode = $LASTEXITCODE
-        if ($appInstallCode -eq 0) {
-            & $adb -s $Serial install -r -t $testApk *>&1 | Tee-Object -FilePath $behaviorInstallLog -Append | Out-Host
-            $testInstallCode = $LASTEXITCODE
-        }
-        else {
-            $testInstallCode = 1
-        }
+    $appInstallCode = Invoke-AdbInstall -ApkPath $apk -LogPath $behaviorInstallLog
+    if ($appInstallCode -eq 0) {
+        $testInstallCode = Invoke-AdbInstall -ApkPath $testApk -LogPath $behaviorInstallLog -Append
     }
-    finally {
-        $ErrorActionPreference = $previousErrorActionPreference
+    else {
+        $testInstallCode = 1
     }
 
     $behaviorInstallOk = $appInstallCode -eq 0 -and $testInstallCode -eq 0
     Add-Stage -Name "behavior-install" -Ok $behaviorInstallOk -ExitCode $(if ($behaviorInstallOk) { 0 } else { 1 }) -LogFile $behaviorInstallLog -Detail "cached=$false"
     if (-not $behaviorInstallOk) {
-        Save-Summary -Status "BLOCKED_DEVICE_INSTALL_RESTRICTED"
+        $installRestricted = (Test-Path $behaviorInstallLog) -and
+            (Select-String -Path $behaviorInstallLog -Pattern "INSTALL_FAILED_USER_RESTRICTED|Install canceled by user" -Quiet)
+        Save-Summary -Status $(if ($installRestricted) {
+            "BLOCKED_DEVICE_INSTALL_RESTRICTED"
+        }
+        else {
+            "RED_BEHAVIOR_INSTALL"
+        })
         exit 1
     }
 
