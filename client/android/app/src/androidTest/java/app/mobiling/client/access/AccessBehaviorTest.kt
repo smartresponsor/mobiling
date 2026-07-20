@@ -22,7 +22,7 @@ class AccessBehaviorTest {
     @get:Rule
     val compose = createComposeRule()
 
-    @Test
+    @Test(timeout = TEST_TIMEOUT_MILLIS)
     fun newUserRegistrationRoutesToVerification() {
         val auth = FakeAuthActions(registerPayload = verificationPayload())
         setShell(auth)
@@ -119,6 +119,8 @@ class AccessBehaviorTest {
     }
 
     companion object {
+        private const val TEST_TIMEOUT_MILLIS = 30_000L
+
         private fun authenticatedPayload() = payload("authenticated", true, false)
         private fun verificationPayload() = payload("verification_pending", false, true)
         private fun unauthenticatedPayload() = payload("unauthenticated", false, false)
