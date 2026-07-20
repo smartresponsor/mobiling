@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.contract.auth.session.AccessStartAuthRequest
 import kotlinx.coroutines.launch
@@ -63,19 +64,19 @@ fun SignInScreen(
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("auth.signin.email"),
             label = { Text("Email") },
             singleLine = true,
         )
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("auth.signin.password"),
             label = { Text("Password") },
             singleLine = true,
         )
         TextButton(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("auth.signin.passkey"),
             onClick = {
                 coroutineScope.launch {
                     status = null
