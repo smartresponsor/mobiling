@@ -15,7 +15,6 @@ import app.mobiling.client.contract.auth.session.AccessResetRecoveryRequest
 import app.mobiling.client.contract.auth.session.AccessStartAuthRequest
 import app.mobiling.client.contract.auth.session.AccessVerifySecondFactorRequest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -73,16 +72,6 @@ class AccessBehaviorTest {
     fun restoredSessionOpensDashboard() {
         setShell(FakeAuthActions(restorePayload = authenticatedPayload()))
         compose.onNodeWithTag("dashboard.title").assertIsDisplayed()
-    }
-
-    @Test
-    fun logoutReturnsToWelcome() {
-        val auth = FakeAuthActions(restorePayload = authenticatedPayload())
-        setShell(auth)
-        compose.onNodeWithTag("dashboard.account").performClick()
-        compose.onNodeWithTag("dashboard.signout").performClick()
-        compose.onNodeWithTag("auth.welcome.signin").assertIsDisplayed()
-        assertTrue(auth.logoutCalled)
     }
 
     private fun setShell(auth: AccessAuthActions) {

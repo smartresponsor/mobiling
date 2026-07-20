@@ -52,13 +52,8 @@ fun MobilingAppShell(
 
     fun clearAccessSession() {
         coroutineScope.launch {
-            try {
-                accessAuthFeatureBridge?.logout()
-            } catch (_: Exception) {
-            }
-
             activeVendorId = null
-            currentScreen = AccessScreen.Welcome
+            currentScreen = AccessLogoutCoordinator { accessAuthFeatureBridge?.logout() }.logout()
         }
     }
 

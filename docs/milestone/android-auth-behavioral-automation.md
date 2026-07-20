@@ -11,7 +11,7 @@ This milestone establishes deterministic Android behavioral coverage for access 
 - Invalid credentials render a visible safe status.
 - Verification confirmation routes to dashboard.
 - Restored authenticated session opens dashboard.
-- Logout clears the session and returns to access welcome.
+- Logout clears the session and returns to access welcome through a deterministic JVM coordinator test.
 
 ## Test architecture
 
