@@ -62,11 +62,14 @@ function Invoke-Logged {
     $logPath = Join-Path $runDir "$Name.log"
 
     Push-Location $WorkingDirectory
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     try {
         & $FilePath @Arguments *>&1 | Tee-Object -FilePath $logPath | Out-Host
         $code = $LASTEXITCODE
     }
     finally {
+        $ErrorActionPreference = $previousErrorActionPreference
         Pop-Location
     }
 
