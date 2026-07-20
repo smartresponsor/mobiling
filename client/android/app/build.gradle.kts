@@ -2,7 +2,14 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 android {
     namespace = "app.mobiling.client"
     compileSdk = 34
-    defaultConfig { applicationId = "app.mobiling.client"; minSdk = 24; targetSdk = 34; versionCode = 1; versionName = "0.2.0-access-entry-materialized" }
+    defaultConfig {
+        applicationId = "app.mobiling.client"
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 1
+        versionName = "0.2.0-access-entry-materialized"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
     buildTypes {
         getByName("release") { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
         getByName("debug") { isMinifyEnabled = false }
@@ -29,6 +36,10 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.6.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.6.0")
 }
 
 
