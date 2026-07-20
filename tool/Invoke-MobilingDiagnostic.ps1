@@ -224,6 +224,7 @@ else {
 }
 
 $behaviorLog = Join-Path $runDir "behavior-test.log"
+& $adb -s $Serial logcat -c | Out-Null
 $previousErrorActionPreference = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
 try {
@@ -242,6 +243,15 @@ $behaviorPassed = (
 $behaviorCode = if ($behaviorPassed) { 0 } else { 1 }
 Add-Stage -Name "behavior-test" -Ok $behaviorPassed -ExitCode $behaviorCode -LogFile $behaviorLog -Detail "direct-am-instrument"
 if (-not $behaviorPassed) {
+    & $adb -s $Serial logcat -d -v threadtime *>&1 |
+        Set-Content (Join-Path $runDir "behavior-logcat.txt") -Encoding UTF8
+    & $adb -s $Serial shell dumpsys activity processes *>&1 |
+        Set-Content (Join-Path $runDir "behavior-processes.txt") -Encoding UTF8
+    & $adb -s $Serial shell dumpsys package $appId *>&1 |
+        Set-Content (Join-Path $runDir "behavior-package-app.txt") -Encoding UTF8
+    & $adb -s $Serial shell dumpsys package $testAppId *>&1 |
+        Set-Content (Join-Path $runDir "behavior-package-test.txt") -Encoding UTF8
+    Add-Stage -Name "behavior-crash-evidence" -Ok $false -ExitCode 1 -LogFile (Join-Path $runDir "behavior-logcat.txt") -Detail "Captured logcat, process state, and package state after instrumentation failure."
     Save-Summary -Status "RED_BEHAVIOR_TEST"
     exit 1
 }
