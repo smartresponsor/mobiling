@@ -140,7 +140,15 @@ if (Test-Path $behaviorReportRoot) {
     Copy-Item $behaviorReportRoot (Join-Path $runDir "androidTest-report") -Recurse -Force
 }
 if ([int]$behaviorCode -ne 0) {
-    Save-Summary -Status "RED_BEHAVIOR_TEST"
+    $behaviorLog = Join-Path $runDir "behavior-test.log"
+    $installRestricted = Test-Path $behaviorLog -and (Select-String -Path $behaviorLog -Pattern "INSTALL_FAILED_USER_RESTRICTED|Install canceled by user" -Quiet)
+    if ($installRestricted) {
+        Add-Stage -Name "behavior-device-install-policy" -Ok $false -ExitCode $behaviorCode -LogFile $behaviorLog -Detail "Enable MIUI Developer options: Install via USB and USB debugging (Security settings), then accept the device install prompt."
+        Save-Summary -Status "BLOCKED_DEVICE_INSTALL_RESTRICTED"
+    }
+    else {
+        Save-Summary -Status "RED_BEHAVIOR_TEST"
+    }
     exit 1
 }
 
