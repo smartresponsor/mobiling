@@ -130,6 +130,12 @@ if ([int]$unitTestCode -ne 0) {
 }
 
 $env:ANDROID_SERIAL = $Serial
+& $adb -s $Serial shell svc power stayon usb | Out-Null
+& $adb -s $Serial shell input keyevent KEYCODE_WAKEUP | Out-Null
+& $adb -s $Serial shell wm dismiss-keyguard | Out-Null
+& $adb -s $Serial shell settings put global window_animation_scale 0 | Out-Null
+& $adb -s $Serial shell settings put global transition_animation_scale 0 | Out-Null
+& $adb -s $Serial shell settings put global animator_duration_scale 0 | Out-Null
 $behaviorCode = @(Invoke-Logged -Name "behavior-test" -FilePath $gradle -Arguments @(':app:connectedDebugAndroidTest', '--console=plain', '--stacktrace') -WorkingDirectory $android)[-1]
 $behaviorResultRoot = Join-Path $android "app\build\outputs\androidTest-results\connected"
 $behaviorReportRoot = Join-Path $android "app\build\reports\androidTests\connected"
