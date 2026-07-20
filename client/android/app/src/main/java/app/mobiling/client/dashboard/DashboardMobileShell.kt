@@ -156,6 +156,12 @@ fun DashboardMobileShell(
             ) {
                 Text("Create passkey")
             }
+            TextButton(
+                modifier = Modifier.fillMaxWidth().testTag("dashboard.signout"),
+                onClick = onSignOut,
+            ) {
+                Text("Sign Out")
+            }
             ShellSection(
                 title = "Account",
                 items = shell.accountQuick,

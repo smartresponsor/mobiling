@@ -80,7 +80,7 @@ class AccessBehaviorTest {
         val auth = FakeAuthActions(restorePayload = authenticatedPayload())
         setShell(auth)
         compose.onNodeWithTag("dashboard.account").performClick()
-        compose.onNodeWithTag("navigation.access_sign_out").performClick()
+        compose.onNodeWithTag("dashboard.signout").performClick()
         compose.onNodeWithTag("auth.welcome.signin").assertIsDisplayed()
         assertTrue(auth.logoutCalled)
     }
