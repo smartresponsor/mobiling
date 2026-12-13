@@ -242,7 +242,7 @@ export default async function route(app) {
             return reply.code(result.status).send(normalizeErrorPayload(result.body));
         return reply.code(200).send(payloadRoot(result.body));
     });
-    app.post("/message/thread/:threadId/send", { schema: { body: messageSendRequest, response: { 200: messageItemPayload, 201: messageItemPayload, 400: mobileAccessErrorPayload, 403: mobileAccessErrorPayload, 429: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    app.post("/message/thread/:threadId/send", { schema: { body: messageSendRequest, response: { 200: messageItemPayload, 201: messageItemPayload, 400: mobileAccessErrorPayload, 403: mobileAccessErrorPayload, 429: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 502: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
         const threadId = stringValue(recordValue(request.params).threadId);
         const requestRecord = request;
         const headers = await resolvedMessagingHeaders(requestRecord);
