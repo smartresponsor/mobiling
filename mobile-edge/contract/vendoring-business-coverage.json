@@ -28,8 +28,8 @@
     "rule": "Capabilities marked covered must have concrete mobile-edge, Android, iOS, and navigation evidence. Capabilities not covered must have an explicit nextIteration or exclusion reason."
   },
   "summary": {
-    "covered": 9,
-    "partial": 5,
+    "covered": 6,
+    "partial": 8,
     "missing": 5,
     "operatorOnly": 5,
     "externalOwner": 7
@@ -49,13 +49,13 @@
       "iosGateway": "client/ios/Data/Vendor/Profile/HttpVendorProfileGateway.swift",
       "iosUseCase": "client/ios/UseCase/Vendor/Profile/LoadVendorProfileUseCase.swift",
       "iosScreen": "client/ios/App/Vendor/MobileVendorProfileView.swift",
-      "navigationRoute": "vendor/profile",
+      "navigationRoute": "vendor/page",
       "mobileRole": "vendor_self_service"
     },
     {
       "key": "vendor.profile.update",
       "label": "Vendor profile update",
-      "status": "covered",
+      "status": "partial",
       "vendoringRoute": "POST /api/vendor/profile/update/{vendorId}",
       "selfServiceRoute": "POST /my/vendor/profile/update",
       "mobileEdgeRoute": "POST /vendor/profile/:vendorId",
@@ -66,8 +66,16 @@
       "iosGateway": "client/ios/Data/Vendor/Profile/HttpVendorProfileGateway.swift",
       "iosUseCase": "client/ios/UseCase/Vendor/Profile/LoadVendorProfileUseCase.swift",
       "iosScreen": "client/ios/App/Vendor/MobileVendorProfileView.swift",
-      "navigationRoute": "vendor/profile",
-      "mobileRole": "vendor_self_service"
+      "navigationRoute": "vendor/page",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "Mobiling PR 5 native integration",
+      "currentEvidence": [
+        "POST /vendor/profile/:vendorId"
+      ],
+      "missingEvidence": [
+        "Android and iOS integration with current navigation and application runtime",
+        "Native end-to-end verification"
+      ]
     },
     {
       "key": "vendor.summary.read",
@@ -137,7 +145,7 @@
     {
       "key": "vendor.payout.readiness_request_handoff",
       "label": "Vendor payout readiness and request handoff",
-      "status": "covered",
+      "status": "partial",
       "vendoringRoute": "GET /api/vendor/payout/show/{vendorId}; POST /my/vendor/payout/request",
       "mobileEdgeRoute": "POST /vendor/payout/:vendorId/request-handoff",
       "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/payout.ts",
@@ -149,7 +157,15 @@
       "iosScreen": "client/ios/App/Vendor/MobileVendorPayoutView.swift",
       "navigationRoute": "vendor/payout",
       "mobileRole": "vendor_self_service",
-      "boundaryRule": "Vendoring exposes vendor-facing payout readiness, payable projection, and request intent only. The returned handoffOwner is Paying; account tokenization, payout calculation, execution, settlement, and provider state remain outside Vendoring."
+      "boundaryRule": "Vendoring exposes vendor-facing payout readiness, payable projection, and request intent only. The returned handoffOwner is Paying; account tokenization, payout calculation, execution, settlement, and provider state remain outside Vendoring.",
+      "nextIteration": "Mobiling PR 5 native integration",
+      "currentEvidence": [
+        "POST /vendor/payout/:vendorId/request-handoff"
+      ],
+      "missingEvidence": [
+        "Android and iOS integration with current navigation and application runtime",
+        "Native end-to-end verification"
+      ]
     },
     {
       "key": "paying.payout.account_tokenization",
@@ -212,7 +228,7 @@
     {
       "key": "vendor.runtime.finance_status_integration",
       "label": "Runtime finance, status, and external integration",
-      "status": "covered",
+      "status": "partial",
       "vendoringRoute": "GET /api/vendor/runtime/finance/show/{vendorId}; GET /api/vendor/runtime/status/show/{vendorId}; GET /api/vendor/runtime/integration/show/{vendorId}",
       "mobileEdgeRoute": "GET /vendor/runtime/:vendorId",
       "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/runtime.ts",
@@ -223,7 +239,15 @@
       "iosUseCase": "client/ios/UseCase/Vendor/Runtime/LoadVendorRuntimeUseCase.swift",
       "iosScreen": "client/ios/App/Vendor/MobileVendorRuntimeView.swift",
       "navigationRoute": "vendor/runtime",
-      "mobileRole": "vendor_self_service"
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "Mobiling PR 5 native integration",
+      "currentEvidence": [
+        "GET /vendor/runtime/:vendorId"
+      ],
+      "missingEvidence": [
+        "Android and iOS integration with current navigation and application runtime",
+        "Native end-to-end verification"
+      ]
     },
     {
       "key": "vendor.attachment.generic_handoff",

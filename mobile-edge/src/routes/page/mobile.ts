@@ -11,6 +11,10 @@ function forwardedHeaders(request: { headers: Record<string, unknown> }): Record
   const authorization = request.headers.authorization;
   if ("string" === typeof cookie && "" !== cookie.trim()) headers.cookie = cookie.trim();
   if ("string" === typeof authorization && "" !== authorization.trim()) headers.authorization = authorization.trim();
+  for (const key of ["x-application-key", "x-application-environment"]) {
+    const value = request.headers[key];
+    if (typeof value === "string" && value.trim()) headers[key] = value.trim();
+  }
   return headers;
 }
 
@@ -111,13 +115,13 @@ function normalizeAcceptance(body: unknown, slug: string): Record<string, unknow
 }
 
 export default async function route(app: FastifyInstance): Promise<void> {
-  app.get("/page", { schema: { response: { 200: mobilePageListPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+  app.get("/page", { schema: { response: { 200: mobilePageListPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
     const result = await pagingApiClient.get("/page/", forwardedHeaders(request as { headers: Record<string, unknown> }));
     if (result.status < 200 || result.status >= 300) return reply.code(result.status).send(normalizeErrorPayload(result.body));
     return reply.code(200).send(normalizePageList(result.body));
   });
 
-  app.get("/page/:slug", { schema: { response: { 200: mobilePageViewPayload, 403: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+  app.get("/page/:slug", { schema: { response: { 200: mobilePageViewPayload, 403: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
     const params = recordValue(request.params);
     const slug = stringValue(params.slug) ?? "";
     const result = await pagingApiClient.get(`/page/${encodeURIComponent(slug)}`, forwardedHeaders(request as { headers: Record<string, unknown> }));
@@ -125,7 +129,7 @@ export default async function route(app: FastifyInstance): Promise<void> {
     return reply.code(200).send(normalizePageView(result.body, slug));
   });
 
-  app.get("/page/:slug/revision/:revisionNumber", { schema: { response: { 200: mobilePageViewPayload, 403: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+  app.get("/page/:slug/revision/:revisionNumber", { schema: { response: { 200: mobilePageViewPayload, 403: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
     const params = recordValue(request.params);
     const slug = stringValue(params.slug) ?? "";
     const revisionNumber = encodeURIComponent(stringValue(params.revisionNumber) ?? "");
@@ -134,7 +138,7 @@ export default async function route(app: FastifyInstance): Promise<void> {
     return reply.code(200).send(normalizePageView(result.body, slug));
   });
 
-  app.post("/page/:slug/accept", { schema: { body: mobilePageAcceptanceRequest, response: { 200: mobilePageAcceptancePayload, 403: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 409: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+  app.post("/page/:slug/accept", { schema: { body: mobilePageAcceptanceRequest, response: { 200: mobilePageAcceptancePayload, 403: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 409: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
     const params = recordValue(request.params);
     const slug = stringValue(params.slug) ?? "";
     const result = await pagingApiClient.post(`/api/page/${encodeURIComponent(slug)}/accept`, request.body, forwardedHeaders(request as { headers: Record<string, unknown> }));

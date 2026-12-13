@@ -1,3 +1,4 @@
+import { resolveUpstreamBaseUrl } from "../../runtime/applicationRuntimeResolver.js";
 import { request as httpRequest } from "http";
 import { request as httpsRequest } from "https";
 import { ENV } from "../../env.js";
@@ -34,7 +35,7 @@ export class PagingApiClient {
   }
 
   private async request(method: string, path: string, body: unknown, forwardedHeaders: Record<string, string>): Promise<PagingApiResponse> {
-    const baseUrl = this.baseUrl.trim();
+    const baseUrl = await resolveUpstreamBaseUrl(forwardedHeaders, this.baseUrl);
 
     if ("" === baseUrl) {
       return this.unavailable();

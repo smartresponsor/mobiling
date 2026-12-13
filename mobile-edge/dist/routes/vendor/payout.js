@@ -6,11 +6,19 @@ function forwardedHeaders(request) {
     const headers = {};
     const cookie = request.headers.cookie;
     const authorization = request.headers.authorization;
+    const applicationKey = request.headers["x-application-key"];
+    const applicationEnvironment = request.headers["x-application-environment"];
     if ("string" === typeof cookie && "" !== cookie.trim()) {
         headers.cookie = cookie.trim();
     }
     if ("string" === typeof authorization && "" !== authorization.trim()) {
         headers.authorization = authorization.trim();
+    }
+    if ("string" === typeof applicationKey && "" !== applicationKey.trim()) {
+        headers["x-application-key"] = applicationKey.trim();
+    }
+    if ("string" === typeof applicationEnvironment && "" !== applicationEnvironment.trim()) {
+        headers["x-application-environment"] = applicationEnvironment.trim();
     }
     return headers;
 }
@@ -90,7 +98,7 @@ function payoutPayload(body) {
     return isRecord(body.data) ? body.data : body;
 }
 export default async function route(app) {
-    app.get("/vendor/payout/:vendorId", { schema: { response: { 200: mobileVendorPayoutPayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    app.get("/vendor/payout/:vendorId", { schema: { response: { 200: mobileVendorPayoutPayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
         const params = request.params;
         const vendorId = stringValue(params.vendorId);
         if (null === vendorId) {
@@ -111,7 +119,7 @@ export default async function route(app) {
             payload: root,
         });
     });
-    app.post("/vendor/payout/:vendorId/request-handoff", { schema: { body: mobileVendorPayoutRequestHandoffRequest, response: { 200: mobileVendorPayoutRequestHandoffPayload, 202: mobileVendorPayoutRequestHandoffPayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    app.post("/vendor/payout/:vendorId/request-handoff", { schema: { body: mobileVendorPayoutRequestHandoffRequest, response: { 200: mobileVendorPayoutRequestHandoffPayload, 202: mobileVendorPayoutRequestHandoffPayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
         const params = request.params;
         const vendorId = stringValue(params.vendorId);
         if (null === vendorId) {

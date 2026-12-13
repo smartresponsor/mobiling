@@ -26,6 +26,8 @@ function forwardedHeaders(request: { headers: Record<string, unknown> }): Record
   const headers: Record<string, string> = {};
   const cookie = request.headers.cookie;
   const authorization = request.headers.authorization;
+  const applicationKey = request.headers["x-application-key"];
+  const applicationEnvironment = request.headers["x-application-environment"];
   const deviceName = request.headers["x-device-name"];
 
   if ("string" === typeof cookie && "" !== cookie.trim()) {
@@ -34,6 +36,12 @@ function forwardedHeaders(request: { headers: Record<string, unknown> }): Record
 
   if ("string" === typeof authorization && "" !== authorization.trim()) {
     headers.authorization = authorization.trim();
+  }
+  if ("string" === typeof applicationKey && "" !== applicationKey.trim()) {
+    headers["x-application-key"] = applicationKey.trim();
+  }
+  if ("string" === typeof applicationEnvironment && "" !== applicationEnvironment.trim()) {
+    headers["x-application-environment"] = applicationEnvironment.trim();
   }
 
   if ("string" === typeof deviceName && "" !== deviceName.trim()) {
@@ -89,6 +97,7 @@ function normalizeIdentity(identity: unknown): AccessingApiSessionPayload["ident
   }
 
   const vendorId = stringValue(identity.vendorId ?? identity.userId);
+  const userUuid = stringValue(identity.userUuid);
   const displayName = stringValue(identity.displayName);
   const email = stringValue(identity.email);
 
@@ -98,7 +107,7 @@ function normalizeIdentity(identity: unknown): AccessingApiSessionPayload["ident
 
   return {
     vendorId,
-    accountId: null,
+    accountId: userUuid,
     displayName,
     email,
     emailVerified: Boolean(identity.emailVerified),
@@ -183,7 +192,7 @@ function mobileAccessRequestSchemas() {
         423: mobileAccessErrorPayload,
         429: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     register: {
@@ -192,7 +201,7 @@ function mobileAccessRequestSchemas() {
         201: mobileAccessSessionPayload,
         409: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     refresh: {
@@ -202,21 +211,21 @@ function mobileAccessRequestSchemas() {
         401: mobileAccessErrorPayload,
         422: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     logout: {
       response: {
         200: mobileAccessSessionPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     session: {
       response: {
         200: mobileAccessSessionPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     verificationResend: {
@@ -229,7 +238,7 @@ function mobileAccessRequestSchemas() {
         409: mobileAccessErrorPayload,
         429: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     verificationConfirm: {
@@ -244,7 +253,7 @@ function mobileAccessRequestSchemas() {
         422: mobileAccessErrorPayload,
         429: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     secondFactorChallenge: {
@@ -257,7 +266,7 @@ function mobileAccessRequestSchemas() {
         409: mobileAccessErrorPayload,
         429: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     secondFactorVerify: {
@@ -272,14 +281,14 @@ function mobileAccessRequestSchemas() {
         422: mobileAccessErrorPayload,
         429: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     passkeyRegistrationOptions: {
       response: {
         200: mobileAccessPasskeyPayload,
         401: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     passkeyRegistrationComplete: {
@@ -288,13 +297,13 @@ function mobileAccessRequestSchemas() {
         201: mobileAccessPasskeyPayload,
         401: mobileAccessErrorPayload,
         422: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     passkeyAuthenticationOptions: {
       response: {
         200: mobileAccessPasskeyPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     passkeyAuthenticationComplete: {
@@ -303,7 +312,7 @@ function mobileAccessRequestSchemas() {
         200: mobileAccessSessionPayload,
         401: mobileAccessErrorPayload,
         422: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     recoveryRequest: {
@@ -315,7 +324,7 @@ function mobileAccessRequestSchemas() {
         409: mobileAccessErrorPayload,
         429: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
     recoveryReset: {
@@ -329,7 +338,7 @@ function mobileAccessRequestSchemas() {
         422: mobileAccessErrorPayload,
         429: mobileAccessErrorPayload,
         500: mobileAccessErrorPayload,
-        503: mobileAccessErrorPayload,
+        503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload,
       },
     },
   } as const;

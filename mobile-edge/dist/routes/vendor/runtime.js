@@ -12,6 +12,11 @@ function forwardedHeaders(request) {
     if ("string" === typeof authorization && "" !== authorization.trim()) {
         headers.authorization = authorization.trim();
     }
+    for (const key of ["x-application-key", "x-application-environment"]) {
+        const value = request.headers[key];
+        if (typeof value === "string" && value.trim())
+            headers[key] = value.trim();
+    }
     return headers;
 }
 function isRecord(value) {
@@ -87,7 +92,7 @@ function alertCount(status, integration) {
     return Array.isArray(alerts) ? alerts.length : 0;
 }
 export default async function route(app) {
-    app.get("/vendor/runtime/:vendorId", { schema: { response: { 200: mobileVendorRuntimePayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    app.get("/vendor/runtime/:vendorId", { schema: { response: { 200: mobileVendorRuntimePayload, 400: mobileAccessErrorPayload, 404: mobileAccessErrorPayload, 422: mobileAccessErrorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
         const params = request.params;
         const vendorId = stringValue(params.vendorId);
         if (null === vendorId) {

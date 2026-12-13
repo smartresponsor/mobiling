@@ -1,6 +1,7 @@
 import { request as httpRequest } from "http";
 import { request as httpsRequest } from "https";
 import { ENV } from "../../env.js";
+import { resolveUpstreamBaseUrl } from "../../runtime/applicationRuntimeResolver.js";
 
 export interface CartingApiErrorPayload {
   code: string;
@@ -11,6 +12,7 @@ export interface CartingApiErrorPayload {
 export interface CartingApiResponse {
   status: number;
   body: unknown;
+  cartToken?: string;
 }
 
 const CARTING_API_UNAVAILABLE_PAYLOAD: CartingApiErrorPayload = {
@@ -26,27 +28,27 @@ export class CartingApiClient {
   }
 
   getCurrentCart(forwardedHeaders: Record<string, string> = {}): Promise<CartingApiResponse> {
-    return this.request("GET", "/cart", null, forwardedHeaders);
+    return this.request("GET", "/api/cart/current", null, forwardedHeaders);
   }
 
   addItem(body: unknown, forwardedHeaders: Record<string, string> = {}): Promise<CartingApiResponse> {
-    return this.request("POST", "/cart/items", body, forwardedHeaders);
+    return this.request("POST", "/api/cart/item", body, forwardedHeaders);
   }
 
   updateItem(itemId: string, body: unknown, forwardedHeaders: Record<string, string> = {}): Promise<CartingApiResponse> {
-    return this.request("PATCH", `/cart/items/${encodeURIComponent(itemId)}`, body, forwardedHeaders);
+    return this.request("PATCH", `/api/cart/item/${encodeURIComponent(itemId)}`, body, forwardedHeaders);
   }
 
   removeItem(itemId: string, forwardedHeaders: Record<string, string> = {}): Promise<CartingApiResponse> {
-    return this.request("DELETE", `/cart/items/${encodeURIComponent(itemId)}`, null, forwardedHeaders);
+    return this.request("DELETE", `/api/cart/item/${encodeURIComponent(itemId)}`, null, forwardedHeaders);
   }
 
   prepareCheckoutHandoff(forwardedHeaders: Record<string, string> = {}): Promise<CartingApiResponse> {
-    return this.request("POST", "/cart/checkout", null, forwardedHeaders);
+    return this.request("POST", "/api/cart/checkout/handoff", null, forwardedHeaders);
   }
 
   private async request(method: string, path: string, body: unknown, forwardedHeaders: Record<string, string>): Promise<CartingApiResponse> {
-    const baseUrl = this.baseUrl.trim();
+    const baseUrl = await resolveUpstreamBaseUrl(forwardedHeaders, this.baseUrl);
 
     if ("" === baseUrl) {
       return this.unavailable();
@@ -90,9 +92,11 @@ export class CartingApiClient {
             }
 
             const text = Buffer.concat(chunks).toString("utf8");
+            const cartTokenHeader = response.headers["x-cart-token"];
             resolve({
               status,
               body: this.parseResponseBody(text),
+              ...(typeof cartTokenHeader === "string" && cartTokenHeader.trim() !== "" ? { cartToken: cartTokenHeader.trim() } : {}),
             });
           });
         },

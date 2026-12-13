@@ -19,32 +19,32 @@
     {
       "owner": "Carting",
       "mobileRoute": "GET /cart/current",
-      "upstreamRoute": "GET /cart",
-      "status": "declared-in-component"
+      "upstreamRoute": "GET /api/cart/current",
+      "status": "declared-in-app"
     },
     {
       "owner": "Carting",
       "mobileRoute": "POST /cart/item",
-      "upstreamRoute": "POST /cart/items",
-      "status": "declared-in-component"
+      "upstreamRoute": "POST /api/cart/item",
+      "status": "declared-in-app"
     },
     {
       "owner": "Carting",
       "mobileRoute": "POST /cart/item/quantity/:itemId",
-      "upstreamRoute": "PATCH /cart/items/{itemId}",
-      "status": "declared-in-component"
+      "upstreamRoute": "PATCH /api/cart/item/{itemId}",
+      "status": "declared-in-app"
     },
     {
       "owner": "Carting",
       "mobileRoute": "POST /cart/item/omit/:itemId",
-      "upstreamRoute": "DELETE /cart/items/{itemId}",
-      "status": "declared-in-component"
+      "upstreamRoute": "DELETE /api/cart/item/{itemId}",
+      "status": "declared-in-app"
     },
     {
       "owner": "Carting",
       "mobileRoute": "POST /cart/checkout-handoff",
-      "upstreamRoute": "POST /cart/checkout",
-      "status": "declared-in-component"
+      "upstreamRoute": "POST /api/cart/checkout/handoff",
+      "status": "declared-in-app"
     },
     {
       "owner": "Attaching",
@@ -128,6 +128,18 @@
       "owner": "Cataloging",
       "mobileRoute": "POST /catalog/apply/:catalogNodeId",
       "upstreamRoute": "POST /api/catalog/category/virtual/apply/{catalogNodeId}",
+      "status": "declared-in-component"
+    },
+    {
+      "owner": "Currencing",
+      "mobileRoute": "GET /currency/catalog",
+      "upstreamRoute": "GET /currencing/currencies",
+      "status": "declared-in-component"
+    },
+    {
+      "owner": "Currencing",
+      "mobileRoute": "GET /currency/selector",
+      "upstreamRoute": "GET /currencing/currency-selector",
       "status": "declared-in-component"
     },
     {

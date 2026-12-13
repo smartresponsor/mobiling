@@ -1,3 +1,4 @@
+import { resolveUpstreamBaseUrl } from "../../runtime/applicationRuntimeResolver.js";
 import { request as httpRequest } from "http";
 import { request as httpsRequest } from "https";
 import { ENV } from "../../env.js";
@@ -19,7 +20,7 @@ export class PagingApiClient {
         return this.request("POST", path, body, forwardedHeaders);
     }
     async request(method, path, body, forwardedHeaders) {
-        const baseUrl = this.baseUrl.trim();
+        const baseUrl = await resolveUpstreamBaseUrl(forwardedHeaders, this.baseUrl);
         if ("" === baseUrl) {
             return this.unavailable();
         }
