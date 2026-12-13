@@ -5,6 +5,8 @@ public protocol CartReader: Sendable {
 }
 
 public protocol CartWriter: Sendable {
+    func updateItemQuantity(_ request: CartUpdateItemQuantityRequest) async throws -> CartMobilePayload
+    func omitItem(itemId: String) async throws -> CartMobilePayload
     func addItem(request: CartAddItemRequest) async throws -> CartMobilePayload
 }
 
@@ -59,6 +61,24 @@ public final class CartHttpGateway: CartReader, CartWriter, CartCheckoutGateway,
 
     public func addItem(request payload: CartAddItemRequest) async throws -> CartMobilePayload {
         try await request(path: "/cart/item", method: "POST", body: payload)
+    }
+
+    private func checkedItemId(_ id: String) throws -> String {
+        guard !id.isEmpty, id.utf8.allSatisfy({ (48...57).contains($0) }) else {
+            throw CartGatewayError.requestFailed("Invalid cart item.")
+        }
+        return id
+    }
+
+    public func updateItemQuantity(_ update: CartUpdateItemQuantityRequest) async throws -> CartMobilePayload {
+        guard update.quantity > 0 else { throw CartGatewayError.requestFailed("Quantity must be positive.") }
+        let id = try checkedItemId(update.itemId)
+        return try await request(path: "/cart/item/quantity/\(id)", method: "POST", body: ["quantity": update.quantity])
+    }
+
+    public func omitItem(itemId: String) async throws -> CartMobilePayload {
+        let id = try checkedItemId(itemId)
+        return try await request(path: "/cart/item/omit/\(id)", method: "POST", body: Optional<CartEmptyBody>.none)
     }
 
     public func prepareCheckoutHandoff() async throws -> CartCheckoutHandoffPayload {

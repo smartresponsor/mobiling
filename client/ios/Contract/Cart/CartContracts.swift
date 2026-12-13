@@ -50,3 +50,13 @@ public struct CartCheckoutHandoffPayload: Sendable, Codable {
     public let status: String
     public let expiresAt: String?
 }
+
+public struct CartUpdateItemQuantityRequest: Sendable, Equatable {
+    public let itemId: String
+    public let quantity: Int
+
+    public init(itemId: String, quantity: Int) {
+        self.itemId = itemId
+        self.quantity = quantity
+    }
+}
