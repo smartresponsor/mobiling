@@ -35,14 +35,14 @@ function querySuffix(query) {
     return "" === search.toString() ? "" : `?${search.toString()}`;
 }
 export default async function route(app) {
-    app.get("/currency/catalog", { schema: { response: { 200: mobileCurrencyCatalogPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    app.get("/currency/catalog", { schema: { response: { 200: mobileCurrencyCatalogPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
         const result = await currencingApiClient.get(`/currencing/currencies${querySuffix(request.query)}`, forwardedHeaders(request));
         if (result.status < 200 || result.status >= 300)
             return reply.code(result.status).send(errorPayload(result.body));
         const body = isRecord(result.body) ? result.body : {};
         return reply.code(200).send({ items: Array.isArray(body.items) ? body.items : [] });
     });
-    app.get("/currency/selector", { schema: { response: { 200: mobileCurrencySelectorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload } } }, async (request, reply) => {
+    app.get("/currency/selector", { schema: { response: { 200: mobileCurrencySelectorPayload, 500: mobileAccessErrorPayload, 503: mobileAccessErrorPayload, "4xx": mobileAccessErrorPayload, "5xx": mobileAccessErrorPayload } } }, async (request, reply) => {
         const result = await currencingApiClient.get(`/currencing/currency-selector${querySuffix(request.query)}`, forwardedHeaders(request));
         if (result.status < 200 || result.status >= 300)
             return reply.code(result.status).send(errorPayload(result.body));
