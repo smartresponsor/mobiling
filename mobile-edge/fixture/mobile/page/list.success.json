@@ -1,0 +1,4 @@
+{
+  "pages": [{ "code": "help", "slug": "help", "title": "Help", "kind": "page", "status": "published", "updatedAt": "2026-07-10T00:00:00Z" }],
+  "payload": { "source": "fixture", "component": "Paging" }
+}

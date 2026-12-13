@@ -19,6 +19,12 @@ export class CartingApiClient {
     addItem(body, forwardedHeaders = {}) {
         return this.request("POST", "/api/cart/item", body, forwardedHeaders);
     }
+    updateItem(itemId, body, forwardedHeaders = {}) {
+        return this.request("PATCH", `/api/cart/item/${encodeURIComponent(itemId)}`, body, forwardedHeaders);
+    }
+    removeItem(itemId, forwardedHeaders = {}) {
+        return this.request("DELETE", `/api/cart/item/${encodeURIComponent(itemId)}`, null, forwardedHeaders);
+    }
     prepareCheckoutHandoff(forwardedHeaders = {}) {
         return this.request("POST", "/api/cart/checkout/handoff", null, forwardedHeaders);
     }

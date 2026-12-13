@@ -30,6 +30,10 @@ export class VendoringApiClient {
     return this.request("GET", `/api/vendor/profile/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
   }
 
+  updateProfile(vendorId: string, body: unknown, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("POST", `/api/vendor/profile/update/${encodeURIComponent(vendorId)}`, body, forwardedHeaders);
+  }
+
   getSummary(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
     return this.request("GET", `/api/vendor/summary/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
   }
@@ -42,8 +46,24 @@ export class VendoringApiClient {
     return this.request("GET", `/api/vendor/payout/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
   }
 
+  requestPayoutHandoff(vendorId: string, body: unknown, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("POST", "/my/vendor/payout/request", { vendorId, ...this.objectBody(body) }, forwardedHeaders);
+  }
+
   getTransactionList(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
     return this.request("GET", `/api/vendor/transaction/list/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+  }
+
+  getRuntimeFinance(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("GET", `/api/vendor/runtime/finance/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+  }
+
+  getRuntimeStatus(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("GET", `/api/vendor/runtime/status/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
+  }
+
+  getRuntimeIntegration(vendorId: string, forwardedHeaders: Record<string, string> = {}): Promise<VendoringApiResponse> {
+    return this.request("GET", `/api/vendor/runtime/integration/show/${encodeURIComponent(vendorId)}`, null, forwardedHeaders);
   }
 
   private async request(method: string, path: string, body: unknown, forwardedHeaders: Record<string, string>): Promise<VendoringApiResponse> {
@@ -115,6 +135,10 @@ export class VendoringApiClient {
 
       request.end();
     });
+  }
+
+  private objectBody(body: unknown): Record<string, unknown> {
+    return null !== body && "object" === typeof body && !Array.isArray(body) ? body as Record<string, unknown> : {};
   }
 
   private unavailable(): VendoringApiResponse {

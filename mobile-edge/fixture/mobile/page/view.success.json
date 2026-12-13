@@ -1,0 +1,4 @@
+{
+  "code": "help", "slug": "help", "title": "Help", "kind": "page", "status": "published", "revisionNumber": 3, "bodyHtml": "<p>How can we help?</p>", "bodyText": "How can we help?", "checksum": "help-revision-3", "renderHints": { "preferredTemplateKey": "page/default" }, "publishedAt": "2026-07-10T00:00:00Z", "updatedAt": "2026-07-10T00:00:00Z", "acceptanceRequired": false, "accepted": false, "actions": [],
+  "payload": { "source": "fixture", "component": "Paging" }
+}

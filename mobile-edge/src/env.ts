@@ -63,6 +63,8 @@ export const ENV = {
   ONE_TASKER_CLASSIFIER_AUTHORIZATION: process.env.ONE_TASKER_CLASSIFIER_AUTHORIZATION || "",
   CASING_API_BASE_URL: process.env.CASING_API_BASE_URL || localSymfonyApiBaseUrl,
   CASING_API_TIMEOUT_MS: integer("CASING_API_TIMEOUT_MS", 10000),
+  PAGING_API_BASE_URL: process.env.PAGING_API_BASE_URL || "",
+  PAGING_API_TIMEOUT_MS: integer("PAGING_API_TIMEOUT_MS", 3000),
   CORE_COMMERCE_URL: process.env.CORE_COMMERCE_URL || "http://localhost:9000",
   CORE_AUTH: process.env.CORE_AUTH || "",
   CORE_TIMEOUT_MS: integer("CORE_TIMEOUT_MS", 3000),
@@ -103,6 +105,7 @@ export function assertRuntimeEnv(): void {
     ["MESSAGING_API_BASE_URL", ENV.MESSAGING_API_BASE_URL, ""],
     ["NOTIFYING_API_BASE_URL", ENV.NOTIFYING_API_BASE_URL, ""],
     ["CASING_API_BASE_URL", ENV.CASING_API_BASE_URL, ""],
+    ["PAGING_API_BASE_URL", ENV.PAGING_API_BASE_URL, ""],
   ].filter(([, value, forbidden]) => value === forbidden).map(([name]) => name);
   if (invalid.length > 0) {
     throw new Error(`Unsafe production configuration: ${invalid.join(", ")}`);
