@@ -81,6 +81,15 @@ export const mobileCartItemMutationRequest = {
   },
 } as const;
 
+export const mobileCartItemQuantityRequest = {
+  type: "object",
+  additionalProperties: false,
+  required: ["quantity"],
+  properties: {
+    quantity: { type: "integer", minimum: 1 },
+  },
+} as const;
+
 export const mobileCartCheckoutHandoffPayload = {
   type: "object",
   additionalProperties: false,

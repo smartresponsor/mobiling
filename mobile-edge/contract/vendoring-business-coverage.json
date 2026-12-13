@@ -1,0 +1,471 @@
+{
+  "schemaVersion": "2026-07-11.vendoring-mobile-business-coverage.v1",
+  "owner": "Mobiling",
+  "upstreamOwner": "Vendoring",
+  "purpose": "Track which Vendoring business capabilities are actually exposed through Mobile Edge, Android, iOS, navigation, and screen contracts.",
+  "policy": {
+    "mode": "explicit-coverage-matrix",
+    "authority": "Vendoring owns business rules; Mobiling owns mobile transport, contracts, navigation, and native screens.",
+    "coverageChain": [
+      "vendoringRoute",
+      "mobileEdgeRoute",
+      "androidGateway",
+      "androidUseCase",
+      "androidScreen",
+      "iosGateway",
+      "iosUseCase",
+      "iosScreen",
+      "navigationRoute",
+      "guardEvidence"
+    ],
+    "statusValues": [
+      "covered",
+      "partial",
+      "missing",
+      "operator_only",
+      "external_owner"
+    ],
+    "rule": "Capabilities marked covered must have concrete mobile-edge, Android, iOS, and navigation evidence. Capabilities not covered must have an explicit nextIteration or exclusion reason."
+  },
+  "summary": {
+    "covered": 6,
+    "partial": 8,
+    "missing": 5,
+    "operatorOnly": 5,
+    "externalOwner": 7
+  },
+  "capabilities": [
+    {
+      "key": "vendor.profile.read",
+      "label": "Vendor profile read",
+      "status": "covered",
+      "vendoringRoute": "GET /api/vendor/profile/show/{vendorId}",
+      "mobileEdgeRoute": "GET /vendor/profile/:vendorId",
+      "mobileEdgeContract": "mobile-edge/contract/mobile-route-contract.json",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/profile.ts",
+      "androidGateway": "client/android/Data/Vendor/Profile/VendorHttpProfileGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Profile/VendorLoadProfileUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobileProfileScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Profile/HttpVendorProfileGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Profile/LoadVendorProfileUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorProfileView.swift",
+      "navigationRoute": "vendor/page",
+      "mobileRole": "vendor_self_service"
+    },
+    {
+      "key": "vendor.profile.update",
+      "label": "Vendor profile update",
+      "status": "partial",
+      "vendoringRoute": "POST /api/vendor/profile/update/{vendorId}",
+      "selfServiceRoute": "POST /my/vendor/profile/update",
+      "mobileEdgeRoute": "POST /vendor/profile/:vendorId",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/profile.ts",
+      "androidGateway": "client/android/Data/Vendor/Profile/VendorHttpProfileGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Profile/VendorLoadProfileUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobileProfileScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Profile/HttpVendorProfileGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Profile/LoadVendorProfileUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorProfileView.swift",
+      "navigationRoute": "vendor/page",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "Mobiling PR 5 native integration",
+      "currentEvidence": [
+        "POST /vendor/profile/:vendorId"
+      ],
+      "missingEvidence": [
+        "Android and iOS integration with current navigation and application runtime",
+        "Native end-to-end verification"
+      ]
+    },
+    {
+      "key": "vendor.summary.read",
+      "label": "Vendor summary read",
+      "status": "covered",
+      "vendoringRoute": "GET /api/vendor/summary/show/{vendorId}",
+      "mobileEdgeRoute": "GET /vendor/summary/:vendorId",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/summary.ts",
+      "androidGateway": "client/android/Data/Vendor/Summary/VendorHttpSummaryGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Summary/VendorLoadSummaryUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobileSummaryScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Summary/HttpVendorSummaryGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Summary/LoadVendorSummaryUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorSummaryView.swift",
+      "navigationRoute": "vendor/summary",
+      "mobileRole": "vendor_self_service"
+    },
+    {
+      "key": "vendor.statement.read",
+      "label": "Vendor statement read",
+      "status": "covered",
+      "vendoringRoute": "GET /api/vendor/statement/show/{vendorId}",
+      "mobileEdgeRoute": "GET /vendor/statement/:vendorId",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/statement.ts",
+      "androidGateway": "client/android/Data/Vendor/Statement/VendorHttpStatementGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Statement/VendorLoadStatementUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobileStatementScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Statement/HttpVendorStatementGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Statement/LoadVendorStatementUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorStatementView.swift",
+      "navigationRoute": "vendor/statement",
+      "mobileRole": "vendor_self_service"
+    },
+    {
+      "key": "vendor.statement.detail_export_delivery",
+      "label": "Statement detail, export, and delivery runtime",
+      "status": "partial",
+      "vendoringRoute": "GET /api/vendor/statement/delivery/runtime/{vendorId}",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.7-statement-detail-export-delivery",
+      "currentEvidence": [
+        "basic statement gross/net read screen exists"
+      ],
+      "missingEvidence": [
+        "period selector",
+        "statement rows",
+        "export handoff",
+        "delivery runtime screen"
+      ]
+    },
+    {
+      "key": "vendor.payout.read",
+      "label": "Vendor payout read",
+      "status": "covered",
+      "vendoringRoute": "GET /api/vendor/payout/show/{vendorId}",
+      "mobileEdgeRoute": "GET /vendor/payout/:vendorId",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/payout.ts",
+      "androidGateway": "client/android/Data/Vendor/Payout/VendorHttpPayoutGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Payout/VendorLoadPayoutUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobilePayoutScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Payout/HttpVendorPayoutGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Payout/LoadVendorPayoutUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorPayoutView.swift",
+      "navigationRoute": "vendor/payout",
+      "mobileRole": "vendor_self_service"
+    },
+    {
+      "key": "vendor.payout.readiness_request_handoff",
+      "label": "Vendor payout readiness and request handoff",
+      "status": "partial",
+      "vendoringRoute": "GET /api/vendor/payout/show/{vendorId}; POST /my/vendor/payout/request",
+      "mobileEdgeRoute": "POST /vendor/payout/:vendorId/request-handoff",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/payout.ts",
+      "androidGateway": "client/android/Data/Vendor/Payout/VendorHttpPayoutGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Payout/VendorLoadPayoutUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobilePayoutScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Payout/HttpVendorPayoutGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Payout/LoadVendorPayoutUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorPayoutView.swift",
+      "navigationRoute": "vendor/payout",
+      "mobileRole": "vendor_self_service",
+      "boundaryRule": "Vendoring exposes vendor-facing payout readiness, payable projection, and request intent only. The returned handoffOwner is Paying; account tokenization, payout calculation, execution, settlement, and provider state remain outside Vendoring.",
+      "nextIteration": "Mobiling PR 5 native integration",
+      "currentEvidence": [
+        "POST /vendor/payout/:vendorId/request-handoff"
+      ],
+      "missingEvidence": [
+        "Android and iOS integration with current navigation and application runtime",
+        "Native end-to-end verification"
+      ]
+    },
+    {
+      "key": "paying.payout.account_tokenization",
+      "label": "Payout account tokenization and external account management",
+      "status": "external_owner",
+      "upstreamOwner": "Paying",
+      "mobileRole": "vendor_self_service_or_admin",
+      "nextIteration": "M20.paying-payout-account-bridge",
+      "exclusionReason": "External payout account capture, tokenization, provider validation, and rails-specific account lifecycle belong to Paying, not Vendoring. Mobiling may link or hand off to Paying-owned mobile surfaces."
+    },
+    {
+      "key": "paying.payout.calculate_execute",
+      "label": "Payout calculation, execution, settlement, and provider status",
+      "status": "external_owner",
+      "upstreamOwner": "Paying",
+      "mobileRole": "operator_or_vendor_self_service_when_policy_allows",
+      "nextIteration": "M20.paying-payout-execution-bridge",
+      "exclusionReason": "Payout calculation, fee/rail rules, payout creation, approval, execution, settlement, and provider status are Paying responsibilities. Vendoring may only expose vendor-facing readiness and request intent."
+    },
+    {
+      "key": "vendor.payout.approve_pay",
+      "label": "Payout approve and pay",
+      "status": "operator_only",
+      "vendoringRoute": "POST /vendor/payout/approve/{id}; POST /vendor/payout/pay/{id}",
+      "mobileRole": "operator_or_admin",
+      "exclusionReason": "Approve/pay must remain role-gated and must not be exposed to generic vendor self-service until authorization policy is explicit.",
+      "nextIteration": "M20.5-payout-operator-policy"
+    },
+    {
+      "key": "vendor.transaction.list",
+      "label": "Vendor transaction list",
+      "status": "covered",
+      "vendoringRoute": "GET /api/vendor/transaction/list/{vendorId}",
+      "mobileEdgeRoute": "GET /vendor/transaction/:vendorId",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/transaction.ts",
+      "androidGateway": "client/android/Data/Vendor/Transaction/VendorHttpTransactionGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Transaction/VendorLoadTransactionUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobileTransactionScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Transaction/HttpVendorTransactionGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Transaction/LoadVendorTransactionUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorTransactionView.swift",
+      "navigationRoute": "vendor/transaction",
+      "mobileRole": "vendor_self_service"
+    },
+    {
+      "key": "vendor.transaction.create_status",
+      "label": "Transaction create and status update",
+      "status": "missing",
+      "vendoringRoute": "POST /api/vendor/transaction/create; POST /api/vendor/transaction/status/{id}",
+      "selfServiceRoute": "POST /my/vendor/transaction/create",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.6-transaction-create-status",
+      "missingEvidence": [
+        "mobileEdgeRoute",
+        "Android create/detail/status screens",
+        "iOS create/detail/status screens",
+        "duplicate/conflict UI"
+      ]
+    },
+    {
+      "key": "vendor.runtime.finance_status_integration",
+      "label": "Runtime finance, status, and external integration",
+      "status": "partial",
+      "vendoringRoute": "GET /api/vendor/runtime/finance/show/{vendorId}; GET /api/vendor/runtime/status/show/{vendorId}; GET /api/vendor/runtime/integration/show/{vendorId}",
+      "mobileEdgeRoute": "GET /vendor/runtime/:vendorId",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/vendor/runtime.ts",
+      "androidGateway": "client/android/Data/Vendor/Runtime/VendorHttpRuntimeGateway.kt",
+      "androidUseCase": "client/android/UseCase/Vendor/Runtime/VendorLoadRuntimeUseCase.kt",
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/vendor/VendorMobileRuntimeScreen.kt",
+      "iosGateway": "client/ios/Data/Vendor/Runtime/HttpVendorRuntimeGateway.swift",
+      "iosUseCase": "client/ios/UseCase/Vendor/Runtime/LoadVendorRuntimeUseCase.swift",
+      "iosScreen": "client/ios/App/Vendor/MobileVendorRuntimeView.swift",
+      "navigationRoute": "vendor/runtime",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "Mobiling PR 5 native integration",
+      "currentEvidence": [
+        "GET /vendor/runtime/:vendorId"
+      ],
+      "missingEvidence": [
+        "Android and iOS integration with current navigation and application runtime",
+        "Native end-to-end verification"
+      ]
+    },
+    {
+      "key": "vendor.attachment.generic_handoff",
+      "label": "Generic vendor attachment handoff",
+      "status": "covered",
+      "mobileEdgeRoute": "GET /attachment",
+      "mobileEdgeRouteFile": "mobile-edge/src/routes/attachment/mobile.ts",
+      "currentEvidence": [
+        "POST /attachment/upload-handoff",
+        "GET /attachment/file/:attachmentId"
+      ],
+      "androidScreen": "client/android/app/src/main/java/app/mobiling/client/attachment/AttachmentMobileScreen.kt",
+      "iosScreen": "client/ios/App/Attachment/MobileAttachmentView.swift",
+      "navigationRoute": "attachment",
+      "mobileRole": "vendor_self_service"
+    },
+    {
+      "key": "vendor.attachment.document_crud",
+      "label": "Vendor document CRUD and metadata workflow",
+      "status": "partial",
+      "vendoringRoute": "routes/crud/vendor.attachment.document.yaml",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.8-document-media-workflow",
+      "currentEvidence": [
+        "generic attachment handoff exists"
+      ],
+      "missingEvidence": [
+        "document list/detail",
+        "document edit metadata",
+        "delete/archive/restore",
+        "document-specific status"
+      ]
+    },
+    {
+      "key": "vendor.attachment.media_crud",
+      "label": "Vendor media CRUD and metadata workflow",
+      "status": "partial",
+      "vendoringRoute": "routes/crud/vendor.attachment.media.yaml",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.8-document-media-workflow",
+      "currentEvidence": [
+        "generic attachment handoff exists"
+      ],
+      "missingEvidence": [
+        "media list/detail",
+        "media edit metadata",
+        "delete/archive/restore",
+        "media-specific status"
+      ]
+    },
+    {
+      "key": "vendor.document.verify_reject",
+      "label": "Document verify and reject",
+      "status": "operator_only",
+      "vendoringRoute": "POST /vendor/document/verify/{id}; POST /vendor/document/reject/{id}",
+      "mobileRole": "operator_or_admin",
+      "exclusionReason": "Verification/rejection is not generic vendor self-service; it needs explicit operator mobile policy before exposure.",
+      "nextIteration": "M20.11-operator-actions-policy"
+    },
+    {
+      "key": "vendor.onboarding.start",
+      "label": "Vendor onboarding start/checklist",
+      "status": "missing",
+      "vendoringRoute": "POST /vendor/onboarding/start/{id}",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.9-onboarding-checklist",
+      "missingEvidence": [
+        "mobile checklist route",
+        "Android onboarding screen",
+        "iOS onboarding screen"
+      ]
+    },
+    {
+      "key": "vendor.onboarding.approve_reject",
+      "label": "Vendor onboarding approve/reject",
+      "status": "operator_only",
+      "vendoringRoute": "POST /vendor/onboarding/approve/{id}; POST /vendor/onboarding/reject/{id}",
+      "mobileRole": "operator_or_admin",
+      "exclusionReason": "Approve/reject is an operator decision, not a vendor self-service action.",
+      "nextIteration": "M20.11-operator-actions-policy"
+    },
+    {
+      "key": "vendor.category.assign_unassign",
+      "label": "Category assign and unassign",
+      "status": "missing",
+      "vendoringRoute": "POST /vendor/category/assign/{id}; POST /vendor/category/unassign/{id}",
+      "mobileRole": "vendor_self_service_or_operator",
+      "nextIteration": "M20.11-category-commission-rating",
+      "missingEvidence": [
+        "mobile category route",
+        "category picker",
+        "assign/unassign actions"
+      ]
+    },
+    {
+      "key": "vendor.product.list_detail_assign",
+      "label": "Vendor product list, detail, assign, and unassign",
+      "status": "partial",
+      "vendoringRoute": "POST /vendor/product/assign/{id}; POST /vendor/product/unassign/{id}",
+      "navigationRoute": "vendor/product",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.9-product-ownership",
+      "currentEvidence": [
+        "Android/iOS route resolvers know vendor/product routes"
+      ],
+      "missingEvidence": [
+        "route renderability",
+        "Mobile Edge product route",
+        "Android product screen",
+        "iOS product screen",
+        "assign/unassign actions"
+      ]
+    },
+    {
+      "key": "vendor.order.project.shipment.tax",
+      "label": "Vendor order, project, shipment, and taxation ownership",
+      "status": "partial",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.10-order-project-shipment-tax",
+      "currentEvidence": [
+        "ownership contract declares Vendor owns Product, Order, Project, Profile; Order owns Shipment and embeds Taxation",
+        "Android/iOS route resolvers know vendor/order, shipment, and tax routes"
+      ],
+      "missingEvidence": [
+        "route renderability",
+        "Mobile Edge order/project routes",
+        "Android order/project/shipment/tax screens",
+        "iOS order/project/shipment/tax screens"
+      ]
+    },
+    {
+      "key": "vendor.commission.calculate_adjust",
+      "label": "Commission calculate and adjust",
+      "status": "operator_only",
+      "vendoringRoute": "POST /vendor/commission/calculate/{id}; POST /vendor/commission/adjust/{id}",
+      "mobileRole": "operator_or_admin",
+      "exclusionReason": "Commission mutation must be policy-gated before mobile exposure.",
+      "nextIteration": "M20.11-category-commission-rating"
+    },
+    {
+      "key": "vendor.rating.recalculate",
+      "label": "Rating recalculation",
+      "status": "operator_only",
+      "vendoringRoute": "POST /vendor/rating/recalculate/{id}",
+      "mobileRole": "operator_or_admin",
+      "exclusionReason": "Rating recalculation is an operator action until a vendor-visible read-only reputation surface is specified.",
+      "nextIteration": "M20.11-category-commission-rating"
+    },
+    {
+      "key": "vendor.api_keys",
+      "label": "Vendor API keys and machine access",
+      "status": "missing",
+      "mobileRole": "vendor_self_service_or_admin",
+      "nextIteration": "M20.12-api-keys-final-parity",
+      "missingEvidence": [
+        "mobile-edge routes",
+        "Android API key screens",
+        "iOS API key screens",
+        "scope/permission display",
+        "rotate/revoke actions"
+      ]
+    },
+    {
+      "key": "order.shipment",
+      "label": "Shipment details for vendor orders",
+      "status": "external_owner",
+      "upstreamOwner": "Shipping",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.10-order-project-shipment-tax",
+      "exclusionReason": "Vendoring owns vendor context; Shipping owns shipment domain rules. Mobiling must compose the screen without moving Shipping logic into Vendoring."
+    },
+    {
+      "key": "order.taxation",
+      "label": "Taxation embedded in vendor order",
+      "status": "external_owner",
+      "upstreamOwner": "Taxation",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.10-order-project-shipment-tax",
+      "exclusionReason": "Taxation owns tax calculation rules. Mobiling should display embedded tax state through order context only."
+    },
+    {
+      "key": "vendor.project",
+      "label": "Vendor project list and detail",
+      "status": "missing",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.10-order-project-shipment-tax",
+      "missingEvidence": [
+        "mobile routes",
+        "Android project screen",
+        "iOS project screen"
+      ]
+    },
+    {
+      "key": "vendor.messages_threads",
+      "label": "Vendor messages and threads",
+      "status": "external_owner",
+      "upstreamOwner": "Messaging/Threading",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.threading-integration",
+      "exclusionReason": "Threading owns conversations; Vendoring should expose events/context only."
+    },
+    {
+      "key": "vendor.navigation_publication",
+      "label": "Navigating publication for vendor mobile routes",
+      "status": "external_owner",
+      "upstreamOwner": "Navigating",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.navigation-publication",
+      "exclusionReason": "Mobiling consumes the navigation shell; Navigating owns publication. Coverage guard verifies Mobiling fallback/renderability."
+    },
+    {
+      "key": "vendor.catalog_commerce_bridge",
+      "label": "Catalog to Vendor commerce bridge",
+      "status": "external_owner",
+      "upstreamOwner": "Cataloging/Vendoring",
+      "mobileRole": "vendor_self_service",
+      "nextIteration": "M20.9-product-ownership",
+      "exclusionReason": "Catalog discovery and Vendor product ownership must remain split; Mobiling bridges navigation only."
+    }
+  ]
+}

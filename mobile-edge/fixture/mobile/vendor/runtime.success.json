@@ -1,0 +1,20 @@
+{
+  "vendorId": "vendor-demo-001",
+  "financeStatus": "ready",
+  "operationalStatus": "active",
+  "integrationStatus": "connected",
+  "alertCount": 0,
+  "readyForOperations": true,
+  "finance": {
+    "status": "ready",
+    "currency": "USD"
+  },
+  "status": {
+    "status": "active",
+    "readyForOperations": true
+  },
+  "integration": {
+    "status": "connected"
+  },
+  "payload": {}
+}

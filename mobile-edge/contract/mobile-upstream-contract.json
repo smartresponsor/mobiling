@@ -30,6 +30,18 @@
     },
     {
       "owner": "Carting",
+      "mobileRoute": "POST /cart/item/quantity/:itemId",
+      "upstreamRoute": "PATCH /api/cart/item/{itemId}",
+      "status": "declared-in-app"
+    },
+    {
+      "owner": "Carting",
+      "mobileRoute": "POST /cart/item/omit/:itemId",
+      "upstreamRoute": "DELETE /api/cart/item/{itemId}",
+      "status": "declared-in-app"
+    },
+    {
+      "owner": "Carting",
       "mobileRoute": "POST /cart/checkout-handoff",
       "upstreamRoute": "POST /api/cart/checkout/handoff",
       "status": "declared-in-app"
@@ -149,6 +161,30 @@
       "status": "declared-in-component"
     },
     {
+      "owner": "Paging",
+      "mobileRoute": "GET /page",
+      "upstreamRoute": "GET /page/",
+      "status": "declared-in-component"
+    },
+    {
+      "owner": "Paging",
+      "mobileRoute": "GET /page/:slug",
+      "upstreamRoute": "GET /page/{slug}",
+      "status": "declared-in-component"
+    },
+    {
+      "owner": "Paging",
+      "mobileRoute": "GET /page/:slug/revision/:revisionNumber",
+      "upstreamRoute": "GET /page/{slug}?revision={revisionNumber}",
+      "status": "mobile-handoff"
+    },
+    {
+      "owner": "Paging",
+      "mobileRoute": "POST /page/:slug/accept",
+      "upstreamRoute": "POST /api/page/{slug}/accept",
+      "status": "mobile-handoff"
+    },
+    {
       "owner": "Vendoring",
       "mobileRoute": "GET /vendor/profile/:vendorId",
       "upstreamRoute": "GET /api/vendor/profile/show/{vendorId}",
@@ -157,8 +193,20 @@
     },
     {
       "owner": "Vendoring",
+      "mobileRoute": "POST /vendor/profile/:vendorId",
+      "upstreamRoute": "POST /api/vendor/profile/update/{vendorId}",
+      "status": "declared-in-app"
+    },
+    {
+      "owner": "Vendoring",
       "mobileRoute": "GET /vendor/summary/:vendorId",
       "upstreamRoute": "GET /api/vendor/summary/show/{vendorId}",
+      "status": "declared-in-app"
+    },
+    {
+      "owner": "Vendoring",
+      "mobileRoute": "GET /vendor/runtime/:vendorId",
+      "upstreamRoute": "GET /api/vendor/runtime/finance/show/{vendorId}; GET /api/vendor/runtime/status/show/{vendorId}; GET /api/vendor/runtime/integration/show/{vendorId}",
       "status": "declared-in-app"
     },
     {
@@ -172,6 +220,13 @@
       "mobileRoute": "GET /vendor/payout/:vendorId",
       "upstreamRoute": "GET /api/vendor/payout/show/{vendorId}",
       "status": "declared-in-app"
+    },
+    {
+      "owner": "Vendoring",
+      "mobileRoute": "POST /vendor/payout/:vendorId/request-handoff",
+      "upstreamRoute": "POST /my/vendor/payout/request",
+      "status": "declared-in-app",
+      "handoffOwner": "Paying"
     },
     {
       "owner": "Vendoring",

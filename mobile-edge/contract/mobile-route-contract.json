@@ -118,6 +118,22 @@
     },
     {
       "method": "POST",
+      "path": "/cart/item/quantity/:itemId",
+      "owner": "Carting",
+      "routeFile": "src/routes/cart/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileCartPayload"
+    },
+    {
+      "method": "POST",
+      "path": "/cart/item/omit/:itemId",
+      "owner": "Carting",
+      "routeFile": "src/routes/cart/mobile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileCartPayload"
+    },
+    {
+      "method": "POST",
       "path": "/cart/checkout-handoff",
       "owner": "Carting",
       "routeFile": "src/routes/cart/mobile.ts",
@@ -197,8 +213,11 @@
       "path": "/catalog/search",
       "owner": "Cataloging",
       "routeFile": "src/routes/catalog/mobile.ts",
-      "routeClass": "transport",
-      "responseSchema": "MobileCatalogSearchPayload"
+      "routeClass": "screen",
+      "screen": "catalog.search",
+      "responseSchema": "MobileCatalogSearchPayload",
+      "contractFile": "src/contract/catalog/index.ts",
+      "fixture": "fixture/mobile/catalog/search.success.json"
     },
     {
       "method": "POST",
@@ -301,6 +320,50 @@
     },
     {
       "method": "GET",
+      "path": "/page",
+      "owner": "Paging",
+      "routeFile": "src/routes/page/mobile.ts",
+      "routeClass": "screen",
+      "screen": "page.list",
+      "responseSchema": "MobilePageListPayload",
+      "contractFile": "src/contract/page/index.ts",
+      "fixture": "fixture/mobile/page/list.success.json"
+    },
+    {
+      "method": "GET",
+      "path": "/page/:slug",
+      "owner": "Paging",
+      "routeFile": "src/routes/page/mobile.ts",
+      "routeClass": "screen",
+      "screen": "page.view",
+      "responseSchema": "MobilePageViewPayload",
+      "contractFile": "src/contract/page/index.ts",
+      "fixture": "fixture/mobile/page/view.success.json"
+    },
+    {
+      "method": "GET",
+      "path": "/page/:slug/revision/:revisionNumber",
+      "owner": "Paging",
+      "routeFile": "src/routes/page/mobile.ts",
+      "routeClass": "screen",
+      "screen": "page.revision",
+      "responseSchema": "MobilePageViewPayload",
+      "contractFile": "src/contract/page/index.ts",
+      "fixture": "fixture/mobile/page/view.success.json"
+    },
+    {
+      "method": "POST",
+      "path": "/page/:slug/accept",
+      "owner": "Paging",
+      "routeFile": "src/routes/page/mobile.ts",
+      "routeClass": "screen",
+      "screen": "page.acceptance",
+      "responseSchema": "MobilePageAcceptancePayload",
+      "contractFile": "src/contract/page/index.ts",
+      "fixture": "fixture/mobile/page/acceptance.success.json"
+    },
+    {
+      "method": "GET",
       "path": "/vendor/profile/:vendorId",
       "owner": "Vendoring",
       "routeFile": "src/routes/vendor/profile.ts",
@@ -309,6 +372,14 @@
       "responseSchema": "MobileVendorProfilePayload",
       "contractFile": "src/contract/vendor/profile.ts",
       "fixture": "fixture/mobile/vendor/profile.success.json"
+    },
+    {
+      "method": "POST",
+      "path": "/vendor/profile/:vendorId",
+      "owner": "Vendoring",
+      "routeFile": "src/routes/vendor/profile.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileVendorProfilePayload"
     },
     {
       "method": "GET",
@@ -320,6 +391,17 @@
       "responseSchema": "MobileVendorSummaryPayload",
       "contractFile": "src/contract/vendor/summary.ts",
       "fixture": "fixture/mobile/vendor/summary.success.json"
+    },
+    {
+      "method": "GET",
+      "path": "/vendor/runtime/:vendorId",
+      "owner": "Vendoring",
+      "routeFile": "src/routes/vendor/runtime.ts",
+      "routeClass": "screen",
+      "screen": "vendor.runtime",
+      "responseSchema": "MobileVendorRuntimePayload",
+      "contractFile": "src/contract/vendor/runtime.ts",
+      "fixture": "fixture/mobile/vendor/runtime.success.json"
     },
     {
       "method": "GET",
@@ -342,6 +424,14 @@
       "responseSchema": "MobileVendorPayoutPayload",
       "contractFile": "src/contract/vendor/payout.ts",
       "fixture": "fixture/mobile/vendor/payout.success.json"
+    },
+    {
+      "method": "POST",
+      "path": "/vendor/payout/:vendorId/request-handoff",
+      "owner": "Vendoring",
+      "routeFile": "src/routes/vendor/payout.ts",
+      "routeClass": "transport",
+      "responseSchema": "MobileVendorPayoutRequestHandoffPayload"
     },
     {
       "method": "GET",

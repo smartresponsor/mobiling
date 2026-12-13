@@ -233,6 +233,38 @@ paths:
         '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/MobileCartPayload' } } } }
         '422': { description: Invalid cart item payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
         '503': { description: Carting API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /cart/item/quantity/{itemId}:
+    post:
+      summary: Mobile cart item quantity change
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobileCartItemQuantityRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileCartPayload' } } } }
+        '404': { description: Cart item not found, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '409': { description: Cart state conflict, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '422': { description: Invalid quantity, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Carting API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /cart/item/omit/{itemId}:
+    post:
+      summary: Mobile cart item omission
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileCartPayload' } } } }
+        '404': { description: Cart item not found, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '409': { description: Cart state conflict, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Carting API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /cart/checkout-handoff:
     post:
       summary: Mobile cart checkout handoff
@@ -395,6 +427,56 @@ paths:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAttachmentUploadHandoffPayload' } } } }
         '422': { description: Invalid attachment upload handoff payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
         '503': { description: Attaching API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /page:
+    get:
+      summary: Mobile page list
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobilePageListPayload' } } } }
+        '503': { description: Paging API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /page/{slug}:
+    get:
+      summary: Mobile page view
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobilePageViewPayload' } } } }
+        '403': { description: Access denied, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '404': { description: Page not found, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Paging API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /page/{slug}/revision/{revisionNumber}:
+    get:
+      summary: Mobile page revision view
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string, minLength: 1 }
+        - in: path
+          name: revisionNumber
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobilePageViewPayload' } } } }
+        '403': { description: Access denied, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '404': { description: Page revision not found, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Paging API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /page/{slug}/accept:
+    post:
+      summary: Mobile page acceptance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobilePageAcceptanceRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobilePageAcceptancePayload' } } } }
+        '403': { description: Access denied, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '409': { description: Stale revision, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '422': { description: Invalid acceptance payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Paging API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /navigation/mobile/shell:
     get:
       summary: Mobile navigation shell
@@ -412,6 +494,22 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorProfilePayload' } } } }
         '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+    post:
+      summary: Mobile vendor profile update
+      parameters:
+        - in: path
+          name: vendorId
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobileVendorProfileUpdateRequest' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorProfilePayload' } } } }
+        '422': { description: Invalid vendor profile update payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+        '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /vendor/summary/{vendorId}:
     get:
       summary: Mobile vendor summary
@@ -422,6 +520,17 @@ paths:
           schema: { type: string, minLength: 1 }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorSummaryPayload' } } } }
+        '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /vendor/runtime/{vendorId}:
+    get:
+      summary: Mobile vendor runtime dashboard
+      parameters:
+        - in: path
+          name: vendorId
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorRuntimePayload' } } } }
         '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /vendor/statement/{vendorId}:
     get:
@@ -444,6 +553,25 @@ paths:
           schema: { type: string, minLength: 1 }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorPayoutPayload' } } } }
+        '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
+  /vendor/payout/{vendorId}/request-handoff:
+    post:
+      summary: Mobile vendor payout request handoff
+      description: Vendoring owns vendor readiness and request intent; Paying owns account tokenization, calculation, execution, settlement, and provider status.
+      parameters:
+        - in: path
+          name: vendorId
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobileVendorPayoutRequestHandoffRequest' }
+      responses:
+        '200': { description: Handoff created, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorPayoutRequestHandoffPayload' } } } }
+        '202': { description: Handoff accepted, content: { application/json: { schema: { $ref: '#/components/schemas/MobileVendorPayoutRequestHandoffPayload' } } } }
+        '422': { description: Invalid payout handoff payload, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
         '503': { description: Vendoring API unavailable, content: { application/json: { schema: { $ref: '#/components/schemas/MobileAccessErrorPayload' } } } }
   /vendor/transaction/{vendorId}:
     get:
@@ -862,6 +990,12 @@ components:
         unitPriceMinor: { anyOf: [{ type: integer, minimum: 0 }, { type: 'null' }] }
         currencyCode: { anyOf: [{ type: string, minLength: 3 }, { type: 'null' }] }
         metadata: { type: object, additionalProperties: true }
+    MobileCartItemQuantityRequest:
+      type: object
+      additionalProperties: false
+      required: [quantity]
+      properties:
+        quantity: { type: integer, minimum: 1 }
     MobileCartCheckoutHandoffPayload:
       type: object
       additionalProperties: false
@@ -873,6 +1007,69 @@ components:
         checkoutUrl: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         status: { type: string, minLength: 1 }
         expiresAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        payload: { type: object, additionalProperties: true }
+    MobilePageSummaryPayload:
+      type: object
+      additionalProperties: true
+      required: [code, slug, title]
+      properties:
+        code: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1 }
+        kind: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        status: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        updatedAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+    MobilePageListPayload:
+      type: object
+      additionalProperties: true
+      required: [pages, payload]
+      properties:
+        pages:
+          type: array
+          items: { $ref: '#/components/schemas/MobilePageSummaryPayload' }
+        payload: { type: object, additionalProperties: true }
+    MobilePageViewPayload:
+      type: object
+      additionalProperties: true
+      required: [code, slug, title, bodyText, payload]
+      properties:
+        code: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1 }
+        kind: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        status: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        revisionNumber: { anyOf: [{ type: integer, minimum: 0 }, { type: 'null' }] }
+        bodyHtml: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        bodyText: { type: string }
+        checksum: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        renderHints: { type: object, additionalProperties: true }
+        publishedAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        updatedAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        acceptanceRequired: { type: boolean }
+        accepted: { type: boolean }
+        actions:
+          type: array
+          items: { type: object, additionalProperties: true }
+        payload: { type: object, additionalProperties: true }
+    MobilePageAcceptanceRequest:
+      type: object
+      additionalProperties: true
+      required: [revisionNumber, checksum]
+      properties:
+        revisionNumber: { type: integer, minimum: 0 }
+        checksum: { type: string, minLength: 1 }
+        deviceContext: { type: object, additionalProperties: true }
+    MobilePageAcceptancePayload:
+      type: object
+      additionalProperties: true
+      required: [status, slug, accepted, payload]
+      properties:
+        status: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        revisionNumber: { anyOf: [{ type: integer, minimum: 0 }, { type: 'null' }] }
+        checksum: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        accepted: { type: boolean }
+        acceptedAt: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         payload: { type: object, additionalProperties: true }
     MobileVendorProfilePayload:
       type: object
@@ -894,6 +1091,16 @@ components:
         about: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         website: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         publicationStatus: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+    MobileVendorProfileUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        displayName: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        brandName: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        about: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        website: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        avatarUrl: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        coverUrl: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
     MobileVendorSummaryPayload:
       type: object
       additionalProperties: false
@@ -904,6 +1111,21 @@ components:
         status: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         profileCompletionPercent: { type: integer, minimum: 0, maximum: 100 }
         nextAction: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        payload: { type: object, additionalProperties: true }
+    MobileVendorRuntimePayload:
+      type: object
+      additionalProperties: false
+      required: [vendorId, financeStatus, operationalStatus, integrationStatus, alertCount, readyForOperations, finance, status, integration, payload]
+      properties:
+        vendorId: { type: string, minLength: 1 }
+        financeStatus: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        operationalStatus: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        integrationStatus: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        alertCount: { type: integer, minimum: 0 }
+        readyForOperations: { type: boolean }
+        finance: { type: object, additionalProperties: true }
+        status: { type: object, additionalProperties: true }
+        integration: { type: object, additionalProperties: true }
         payload: { type: object, additionalProperties: true }
     MobileVendorStatementPayload:
       type: object
@@ -927,6 +1149,25 @@ components:
         availableAmount: { type: number }
         pendingAmount: { type: number }
         payoutAccountLabel: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        payload: { type: object, additionalProperties: true }
+    MobileVendorPayoutRequestHandoffRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        requestedAmount: { anyOf: [{ type: number, minimum: 0 }, { type: 'null' }] }
+        currency: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        note: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+    MobileVendorPayoutRequestHandoffPayload:
+      type: object
+      additionalProperties: false
+      required: [vendorId, status, handoffOwner, handoffMode, nextAction, payload]
+      properties:
+        vendorId: { type: string, minLength: 1 }
+        status: { type: string, minLength: 1 }
+        handoffOwner: { type: string, minLength: 1 }
+        handoffMode: { type: string, minLength: 1 }
+        nextAction: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
+        payoutRequestId: { anyOf: [{ type: string, minLength: 1 }, { type: 'null' }] }
         payload: { type: object, additionalProperties: true }
     MobileVendorTransactionListPayload:
       type: object

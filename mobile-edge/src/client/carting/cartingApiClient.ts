@@ -35,6 +35,14 @@ export class CartingApiClient {
     return this.request("POST", "/api/cart/item", body, forwardedHeaders);
   }
 
+  updateItem(itemId: string, body: unknown, forwardedHeaders: Record<string, string> = {}): Promise<CartingApiResponse> {
+    return this.request("PATCH", `/api/cart/item/${encodeURIComponent(itemId)}`, body, forwardedHeaders);
+  }
+
+  removeItem(itemId: string, forwardedHeaders: Record<string, string> = {}): Promise<CartingApiResponse> {
+    return this.request("DELETE", `/api/cart/item/${encodeURIComponent(itemId)}`, null, forwardedHeaders);
+  }
+
   prepareCheckoutHandoff(forwardedHeaders: Record<string, string> = {}): Promise<CartingApiResponse> {
     return this.request("POST", "/api/cart/checkout/handoff", null, forwardedHeaders);
   }
