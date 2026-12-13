@@ -19,6 +19,14 @@ public struct CartFeatureBridge: Sendable {
         try await CartAddItemUseCase(writer: writer)(request: request)
     }
 
+    public func update(_ request: CartUpdateItemQuantityRequest) async throws -> CartMobilePayload {
+        try await UpdateCartItemQuantityUseCase(writer: writer)(request)
+    }
+
+    public func omit(itemId: String) async throws -> CartMobilePayload {
+        try await OmitCartItemUseCase(writer: writer)(itemId: itemId)
+    }
+
     public func checkoutHandoff() async throws -> CartCheckoutHandoffPayload {
         try await CartPrepareCheckoutHandoffUseCase(gateway: checkoutGateway)()
     }

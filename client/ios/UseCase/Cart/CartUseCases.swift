@@ -35,3 +35,27 @@ public struct CartPrepareCheckoutHandoffUseCase: Sendable {
         try await gateway.prepareCheckoutHandoff()
     }
 }
+
+public struct UpdateCartItemQuantityUseCase: Sendable {
+    private let writer: any CartWriter
+
+    public init(writer: any CartWriter) {
+        self.writer = writer
+    }
+
+    public func callAsFunction(_ request: CartUpdateItemQuantityRequest) async throws -> CartMobilePayload {
+        try await writer.updateItemQuantity(request)
+    }
+}
+
+public struct OmitCartItemUseCase: Sendable {
+    private let writer: any CartWriter
+
+    public init(writer: any CartWriter) {
+        self.writer = writer
+    }
+
+    public func callAsFunction(itemId: String) async throws -> CartMobilePayload {
+        try await writer.omitItem(itemId: itemId)
+    }
+}
