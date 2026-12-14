@@ -2,6 +2,7 @@ package app.mobiling.widget
 
 import android.content.Context
 import app.mobiling.client.data.auth.session.AccessHttpAuthSessionGateway
+import app.mobiling.client.data.auth.session.AccessSecureTokenStore
 import app.mobiling.client.data.notification.NotificationHttpGateway
 import okhttp3.Cookie
 import okhttp3.CookieJar
@@ -48,7 +49,7 @@ class WidgetApplicationGraph private constructor(
 
             val baseUrl = BuildConfig.MOBILE_EDGE_BASE_URL
             return WidgetApplicationGraph(
-                authGateway = AccessHttpAuthSessionGateway(baseUrl, client),
+                authGateway = AccessHttpAuthSessionGateway(baseUrl, AccessSecureTokenStore(context.applicationContext), client),
                 notificationGateway = NotificationHttpGateway(baseUrl, client),
                 speechRecognition = AndroidNativeSpeechRecognition(context.applicationContext),
                 needClassifier = HttpNeedClassifier(baseUrl, client),
