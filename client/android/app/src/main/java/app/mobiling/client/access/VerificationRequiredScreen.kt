@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun VerificationRequiredScreen(
+    onBack: () -> Unit,
     onUseDifferentAccess: () -> Unit,
     onConfirmVerification: suspend (AccessConfirmVerificationRequest) -> AccessAuthSessionPayload? = { null },
     onResendVerification: suspend () -> AccessAuthSessionPayload? = { null },
@@ -58,7 +59,7 @@ fun VerificationRequiredScreen(
                 }
             }
         },
-        onBack = onUseDifferentAccess,
+        onBack = onBack,
         status = status,
     ) {
         OutlinedTextField(
@@ -68,6 +69,8 @@ fun VerificationRequiredScreen(
             label = { Text("Verification code") },
             singleLine = true,
         )
-        Text("The one-time continuation is stored securely on this device.")
+
+        androidx.compose.material3.TextButton(onClick = onBack) { Text("Return to sign in") }
+        androidx.compose.material3.TextButton(onClick = onUseDifferentAccess) { Text("Use different access") }
     }
 }

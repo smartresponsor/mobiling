@@ -17,7 +17,7 @@ class SecondFactorBehaviorTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun checkAgainReturnsToSignInWithoutLoggingOut() {
+    fun returnToSignInDoesNotLogOut() {
         val gateway = AccessAuthSessionGatewayFixture(
             payload = secondFactorRequiredPayload(),
         )
@@ -25,9 +25,9 @@ class SecondFactorBehaviorTest {
         composeRule.setAccessShell(gateway)
 
         composeRule
-            .onNodeWithText("Accessing requires an additional verification step before this mobile session can continue.")
+            .onNodeWithText("Enter your authenticator or recovery code to finish signing in.")
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Check again").performClick()
+        composeRule.onNodeWithText("Return to sign in").performClick()
 
         composeRule.assertSignInDisplayed()
         check(gateway.logoutCalls == 0)

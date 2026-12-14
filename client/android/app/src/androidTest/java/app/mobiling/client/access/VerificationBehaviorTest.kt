@@ -17,7 +17,7 @@ class VerificationBehaviorTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun checkAgainReturnsToSignInWithoutLoggingOut() {
+    fun returnToSignInDoesNotLogOut() {
         val gateway = AccessAuthSessionGatewayFixture(
             payload = verificationRequiredPayload(),
         )
@@ -25,9 +25,9 @@ class VerificationBehaviorTest {
         composeRule.setAccessShell(gateway)
 
         composeRule
-            .onNodeWithText("Accessing requires identity verification before this mobile session can continue.")
+            .onNodeWithText("Enter the verification code sent to your email address.")
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Check again").performClick()
+        composeRule.onNodeWithText("Return to sign in").performClick()
 
         composeRule.assertSignInDisplayed()
         check(gateway.logoutCalls == 0)

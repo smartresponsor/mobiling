@@ -175,6 +175,7 @@ fun MobilingAppShell(
             )
 
             AccessScreen.VerificationRequired -> VerificationRequiredScreen(
+                onBack = { currentScreen = AccessScreen.SignIn },
                 onUseDifferentAccess = { clearAccessSession() },
                 onConfirmVerification = { request -> accessAuthFeatureBridge?.confirmVerification(request) },
                 onResendVerification = { accessAuthFeatureBridge?.resendVerification() },
@@ -182,6 +183,7 @@ fun MobilingAppShell(
             )
 
             AccessScreen.SecondFactorRequired -> SecondFactorRequiredScreen(
+                onBack = { currentScreen = AccessScreen.SignIn },
                 onUseDifferentAccess = { clearAccessSession() },
                 onChallengeSecondFactor = { accessAuthFeatureBridge?.challengeSecondFactor() },
                 onVerifySecondFactor = { request -> accessAuthFeatureBridge?.verifySecondFactor(request) },

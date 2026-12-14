@@ -77,7 +77,7 @@ class AccessHttpAuthSessionGateway(
     override suspend fun resendVerification(): AccessAuthSessionPayload = sendSessionRequest(
         method = "POST",
         path = "/access/verification/resend",
-        body = JSONObject().put("pendingToken", requiredPendingToken()),
+        body = JSONObject().put("pendingToken", tokenStore.read().pendingToken),
     )
 
     override suspend fun confirmVerification(request: AccessConfirmVerificationRequest): AccessAuthSessionPayload = sendSessionRequest(
@@ -85,13 +85,13 @@ class AccessHttpAuthSessionGateway(
         path = "/access/verification/confirm",
         body = JSONObject()
             .put("code", request.code)
-            .put("pendingToken", requiredPendingToken()),
+            .put("pendingToken", tokenStore.read().pendingToken),
     )
 
     override suspend fun challengeSecondFactor(): AccessAuthSessionPayload = sendSessionRequest(
         method = "POST",
         path = "/access/second-factor/challenge",
-        body = JSONObject().put("pendingToken", requiredPendingToken()),
+        body = JSONObject().put("pendingToken", tokenStore.read().pendingToken),
     )
 
     override suspend fun verifySecondFactor(request: AccessVerifySecondFactorRequest): AccessAuthSessionPayload = sendSessionRequest(
@@ -99,7 +99,7 @@ class AccessHttpAuthSessionGateway(
         path = "/access/second-factor/verify",
         body = JSONObject()
             .put("code", request.code)
-            .put("pendingToken", requiredPendingToken()),
+            .put("pendingToken", tokenStore.read().pendingToken),
     )
 
     override suspend fun requestPasskeyRegistrationOptions(): String = sendJsonRequest(
@@ -261,12 +261,16 @@ class AccessHttpAuthSessionGateway(
     }
 
     private fun persist(payload: AccessAuthSessionPayload) {
+        if (!payload.authenticated && payload.pendingToken == null) {
+            tokenStore.clear()
+            return
+        }
         val previous = tokenStore.read()
         tokenStore.write(
             AccessStoredTokenState(
                 status = payload.status,
-                accessToken = payload.accessToken ?: previous.accessToken,
-                refreshToken = payload.refreshToken ?: previous.refreshToken,
+                accessToken = payload.accessToken ?: previous.accessToken.takeIf { payload.authenticated },
+                refreshToken = payload.refreshToken ?: previous.refreshToken.takeIf { payload.authenticated },
                 expiresAt = payload.expiresAt ?: previous.expiresAt,
                 pendingToken = payload.pendingToken,
             ),
@@ -301,10 +305,6 @@ class AccessHttpAuthSessionGateway(
         val expiry = runCatching { OffsetDateTime.parse(expiresAt).toInstant() }.getOrNull() ?: return true
         return expiry <= Instant.now().plusSeconds(60)
     }
-
-    private fun requiredPendingToken(): String = tokenStore.read().pendingToken
-        ?.takeIf { it.isNotBlank() }
-        ?: throw IllegalStateException("Mobile access continuation token is unavailable.")
 
     private fun errorMessage(responseBody: String, statusCode: Int): String {
         if (responseBody.isBlank()) {

@@ -49,11 +49,11 @@ internal fun ComposeContentTestRule.assertSignInDisplayed() {
 }
 
 internal fun ComposeContentTestRule.assertVerificationRequiredDisplayed() {
-    onNodeWithText("Accessing requires identity verification before this mobile session can continue.")
+    onNodeWithText("Enter the verification code sent to your email address.")
         .assertIsDisplayed()
 }
 
 internal fun ComposeContentTestRule.assertSecondFactorRequiredDisplayed() {
-    onNodeWithText("Accessing requires an additional verification step before this mobile session can continue.")
+    onNodeWithText("Enter your authenticator or recovery code to finish signing in.")
         .assertIsDisplayed()
 }

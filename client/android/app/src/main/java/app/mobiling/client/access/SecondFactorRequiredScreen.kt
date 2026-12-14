@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun SecondFactorRequiredScreen(
+    onBack: () -> Unit,
     onUseDifferentAccess: () -> Unit,
     onChallengeSecondFactor: suspend () -> AccessAuthSessionPayload? = { null },
     onVerifySecondFactor: suspend (AccessVerifySecondFactorRequest) -> AccessAuthSessionPayload? = { null },
@@ -56,7 +57,7 @@ fun SecondFactorRequiredScreen(
                 }
             }
         },
-        onBack = onUseDifferentAccess,
+        onBack = onBack,
         status = status,
     ) {
         OutlinedTextField(
@@ -67,5 +68,7 @@ fun SecondFactorRequiredScreen(
             singleLine = true,
         )
         Text("The pending sign-in is stored securely on this device.")
+        androidx.compose.material3.TextButton(onClick = onBack) { Text("Return to sign in") }
+        androidx.compose.material3.TextButton(onClick = onUseDifferentAccess) { Text("Use different access") }
     }
 }
