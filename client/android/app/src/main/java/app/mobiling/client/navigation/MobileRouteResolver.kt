@@ -27,6 +27,7 @@ object MobileRouteResolver {
             route == "vendor" -> MobileRoute.Vendor.Overview
             route == "vendor/page" -> MobileRoute.Vendor.Profile
             route == "vendor/summary" -> MobileRoute.Vendor.Summary
+            route == "vendor/runtime" -> MobileRoute.Vendor.Runtime
             route == "vendor/statement" -> MobileRoute.Vendor.Statement
             route == "vendor/payout" -> MobileRoute.Vendor.Payout
             route == "vendor/transaction" -> MobileRoute.Vendor.Transaction
@@ -35,6 +36,9 @@ object MobileRouteResolver {
             route == "catalog/browse" -> MobileRoute.Catalog.Browse
             route == "catalog/search" -> MobileRoute.Catalog.Search(query["q"] ?: query["searchText"])
             segments.size == 3 && segments[0] == "catalog" && segments[1] == "node" -> MobileRoute.Catalog.Node(segments[2])
+            route == "page" -> MobileRoute.Page.Root
+            segments.size == 2 && segments[0] == "page" -> MobileRoute.Page.View(segments[1])
+            segments.size == 4 && segments[0] == "page" && segments[2] == "revision" -> MobileRoute.Page.Revision(segments[1], segments[3])
             route == "message" -> MobileRoute.Message.Inbox
             segments.size == 3 && segments[0] == "message" && segments[1] == "thread" -> MobileRoute.Message.Thread(segments[2])
             route == "notification" -> MobileRoute.Notification
@@ -81,10 +85,10 @@ object MobileRouteResolver {
         MobileRoute.Wallet.Funding,
         MobileRoute.Wallet.Withdrawal,
         is MobileRoute.Wallet.WithdrawalDetail,
-        MobileRoute.Cart.Current,
         MobileRoute.Vendor.Overview,
         MobileRoute.Vendor.Profile,
         MobileRoute.Vendor.Summary,
+        MobileRoute.Vendor.Runtime,
         MobileRoute.Vendor.Statement,
         MobileRoute.Vendor.Payout,
         MobileRoute.Vendor.Transaction,
@@ -110,7 +114,16 @@ object MobileRouteResolver {
         MobileRoute.Project.New,
         is MobileRoute.Project.Detail,
         MobileRoute.Catalog.Root,
-        MobileRoute.Attachment.Root -> true
+        MobileRoute.Catalog.Browse,
+        is MobileRoute.Catalog.Node,
+        is MobileRoute.Catalog.Search,
+        MobileRoute.Page.Root,
+        is MobileRoute.Page.View,
+        is MobileRoute.Page.Revision,
+        MobileRoute.Attachment.Root,
+        MobileRoute.Cart.Current,
+        MobileRoute.Cart.Checkout,
+        is MobileRoute.Cart.CheckoutResult -> true
         else -> false
     }
 

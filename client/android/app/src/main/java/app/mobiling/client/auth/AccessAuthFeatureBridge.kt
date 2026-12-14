@@ -29,34 +29,41 @@ import app.mobiling.client.usecase.auth.session.AccessVerifySecondFactorUseCase
  */
 class AccessAuthFeatureBridge(
     private val gateway: AccessAuthSessionGateway,
-) {
-    suspend fun start(request: AccessStartAuthRequest): AccessAuthSessionPayload =
+    private val passkeyCoordinator: AccessPasskeyCoordinator? = null,
+) : AccessAuthActions {
+    override suspend fun start(request: AccessStartAuthRequest): AccessAuthSessionPayload =
         AccessStartUseCase(gateway).invoke(request)
 
-    suspend fun register(request: AccessRegisterAuthRequest): AccessAuthSessionPayload =
+    override suspend fun register(request: AccessRegisterAuthRequest): AccessAuthSessionPayload =
         AccessRegisterUseCase(gateway).invoke(request)
 
-    suspend fun restore(): AccessAuthSessionPayload =
+    override suspend fun restore(): AccessAuthSessionPayload =
         AccessRestoreUseCase(gateway).invoke()
 
-    suspend fun logout() =
+    override suspend fun logout() =
         AccessLogoutUseCase(gateway).invoke()
 
-    suspend fun resendVerification(): AccessAuthSessionPayload =
+    override suspend fun resendVerification(): AccessAuthSessionPayload =
         AccessResendVerificationUseCase(gateway).invoke()
 
-    suspend fun confirmVerification(request: AccessConfirmVerificationRequest): AccessAuthSessionPayload =
+    override suspend fun confirmVerification(request: AccessConfirmVerificationRequest): AccessAuthSessionPayload =
         AccessConfirmVerificationUseCase(gateway).invoke(request)
 
-    suspend fun challengeSecondFactor(): AccessAuthSessionPayload =
+    override suspend fun challengeSecondFactor(): AccessAuthSessionPayload =
         AccessChallengeSecondFactorUseCase(gateway).invoke()
 
-    suspend fun verifySecondFactor(request: AccessVerifySecondFactorRequest): AccessAuthSessionPayload =
+    override suspend fun verifySecondFactor(request: AccessVerifySecondFactorRequest): AccessAuthSessionPayload =
         AccessVerifySecondFactorUseCase(gateway).invoke(request)
 
-    suspend fun requestRecovery(request: AccessRequestRecoveryRequest): AccessAuthSessionPayload =
+    override suspend fun requestRecovery(request: AccessRequestRecoveryRequest): AccessAuthSessionPayload =
         AccessRequestRecoveryUseCase(gateway).invoke(request)
 
-    suspend fun resetRecovery(request: AccessResetRecoveryRequest): AccessAuthSessionPayload =
+    override suspend fun resetRecovery(request: AccessResetRecoveryRequest): AccessAuthSessionPayload =
         AccessResetRecoveryUseCase(gateway).invoke(request)
+
+    override suspend fun signInWithPasskey(): AccessAuthSessionPayload =
+        checkNotNull(passkeyCoordinator).signIn()
+
+    override suspend fun registerPasskey(name: String) =
+        checkNotNull(passkeyCoordinator).register(name)
 }

@@ -14,12 +14,31 @@ export interface AccessingApiRegisterRequest {
   password: string;
 }
 
+export interface AccessingApiRefreshRequest {
+  refreshToken: string;
+}
+
+export interface AccessingApiPendingRequest {
+  pendingToken?: string;
+}
+
 export interface AccessingApiVerificationConfirmRequest {
   code: string;
+  pendingToken?: string;
 }
 
 export interface AccessingApiSecondFactorVerifyRequest {
   code: string;
+  pendingToken?: string;
+}
+
+export interface AccessingApiPasskeyRegistrationCompleteRequest {
+  name: string;
+  credential: Record<string, unknown>;
+}
+
+export interface AccessingApiPasskeyAuthenticationCompleteRequest {
+  credential: Record<string, unknown>;
 }
 
 export interface AccessingApiRecoveryRequest {
@@ -46,6 +65,10 @@ export interface AccessingApiIdentityPayload {
 export interface AccessingApiSessionPayload {
   status: string;
   identity: AccessingApiIdentityPayload | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+  expiresAt: string | null;
+  pendingToken: string | null;
   requiresVerification: boolean;
   requiresSecondFactor: boolean;
 }
@@ -84,6 +107,10 @@ export class AccessingApiClient {
     return this.request("POST", "/api/access/register", request, forwardedHeaders);
   }
 
+  refresh(request: AccessingApiRefreshRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/refresh", request, forwardedHeaders);
+  }
+
   logout(forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
     return this.request("POST", "/api/access/logout", null, forwardedHeaders);
   }
@@ -92,20 +119,36 @@ export class AccessingApiClient {
     return this.request("GET", "/api/access/session", null, forwardedHeaders);
   }
 
-  resendVerification(forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
-    return this.request("POST", "/api/access/verification/resend", null, forwardedHeaders);
+  resendVerification(request: AccessingApiPendingRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/verification/resend", request, forwardedHeaders);
   }
 
   confirmVerification(request: AccessingApiVerificationConfirmRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
     return this.request("POST", "/api/access/verification/confirm", request, forwardedHeaders);
   }
 
-  challengeSecondFactor(forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
-    return this.request("POST", "/api/access/second-factor/challenge", null, forwardedHeaders);
+  challengeSecondFactor(request: AccessingApiPendingRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/second-factor/challenge", request, forwardedHeaders);
   }
 
   verifySecondFactor(request: AccessingApiSecondFactorVerifyRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
     return this.request("POST", "/api/access/second-factor/verify", request, forwardedHeaders);
+  }
+
+  passkeyRegistrationOptions(forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/passkeys/registration/options", null, forwardedHeaders);
+  }
+
+  passkeyRegistrationComplete(request: AccessingApiPasskeyRegistrationCompleteRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/passkeys/registration/complete", request, forwardedHeaders);
+  }
+
+  passkeyAuthenticationOptions(forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/passkeys/authentication/options", null, forwardedHeaders);
+  }
+
+  passkeyAuthenticationComplete(request: AccessingApiPasskeyAuthenticationCompleteRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {
+    return this.request("POST", "/api/access/passkeys/authentication/complete", request, forwardedHeaders);
   }
 
   requestRecovery(request: AccessingApiRecoveryRequest, forwardedHeaders: Record<string, string> = {}): Promise<AccessingApiResponse> {

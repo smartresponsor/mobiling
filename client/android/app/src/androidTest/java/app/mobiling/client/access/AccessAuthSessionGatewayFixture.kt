@@ -98,6 +98,11 @@ internal class AccessAuthSessionGatewayFixture(
         request: AccessVerifySecondFactorRequest,
     ): AccessAuthSessionPayload = payload
 
+    override suspend fun requestPasskeyRegistrationOptions(): String = error("Unexpected registration")
+    override suspend fun completePasskeyRegistration(name: String, credentialJson: String): Unit = error("Unexpected registration")
+    override suspend fun requestPasskeyAuthenticationOptions(): String = error("Unexpected authentication")
+    override suspend fun completePasskeyAuthentication(credentialJson: String): AccessAuthSessionPayload = error("Unexpected authentication")
+
     override suspend fun requestRecovery(
         request: AccessRequestRecoveryRequest,
     ): AccessAuthSessionPayload {

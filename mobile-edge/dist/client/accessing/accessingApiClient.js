@@ -20,23 +20,38 @@ export class AccessingApiClient {
     register(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/register", request, forwardedHeaders);
     }
+    refresh(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/refresh", request, forwardedHeaders);
+    }
     logout(forwardedHeaders = {}) {
         return this.request("POST", "/api/access/logout", null, forwardedHeaders);
     }
     session(forwardedHeaders = {}) {
         return this.request("GET", "/api/access/session", null, forwardedHeaders);
     }
-    resendVerification(forwardedHeaders = {}) {
-        return this.request("POST", "/api/access/verification/resend", null, forwardedHeaders);
+    resendVerification(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/verification/resend", request, forwardedHeaders);
     }
     confirmVerification(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/verification/confirm", request, forwardedHeaders);
     }
-    challengeSecondFactor(forwardedHeaders = {}) {
-        return this.request("POST", "/api/access/second-factor/challenge", null, forwardedHeaders);
+    challengeSecondFactor(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/second-factor/challenge", request, forwardedHeaders);
     }
     verifySecondFactor(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/second-factor/verify", request, forwardedHeaders);
+    }
+    passkeyRegistrationOptions(forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/passkeys/registration/options", null, forwardedHeaders);
+    }
+    passkeyRegistrationComplete(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/passkeys/registration/complete", request, forwardedHeaders);
+    }
+    passkeyAuthenticationOptions(forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/passkeys/authentication/options", null, forwardedHeaders);
+    }
+    passkeyAuthenticationComplete(request, forwardedHeaders = {}) {
+        return this.request("POST", "/api/access/passkeys/authentication/complete", request, forwardedHeaders);
     }
     requestRecovery(request, forwardedHeaders = {}) {
         return this.request("POST", "/api/access/recovery/request", request, forwardedHeaders);

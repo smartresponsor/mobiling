@@ -12,7 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.mobiling.client.attachment.AttachmentFeatureBridge
-import app.mobiling.client.auth.AccessAuthFeatureBridge
+import app.mobiling.client.auth.AccessAuthActions
 import app.mobiling.client.catalog.CatalogFeatureBridge
 import app.mobiling.client.contract.auth.session.AccessAuthSessionPayload
 import app.mobiling.client.cart.CartFeatureBridge
@@ -36,7 +36,9 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun MobilingAppShell(
-    accessAuthFeatureBridge: AccessAuthFeatureBridge? = null,
+    pageFeatureBridge: app.mobiling.client.page.PageFeatureBridge? = null,
+    vendorRuntimeGateway: app.mobiling.client.data.vendor.runtime.VendorRuntimeGateway? = null,
+    accessAuthFeatureBridge: AccessAuthActions? = null,
     cartFeatureBridge: CartFeatureBridge? = null,
     attachmentFeatureBridge: AttachmentFeatureBridge? = null,
     catalogFeatureBridge: CatalogFeatureBridge? = null,
@@ -117,6 +119,9 @@ fun MobilingAppShell(
                     authenticatedContent(activeVendorId) { clearAccessSession() }
                 } else {
                     DashboardMobileShell(
+                        pageFeatureBridge = pageFeatureBridge,
+                        vendorRuntimeGateway = vendorRuntimeGateway,
+                        onCreatePasskey = { accessAuthFeatureBridge?.registerPasskey("Android passkey") },
                         navigationShellGateway = navigationShellGateway,
                         messageFeatureBridge = messageFeatureBridge,
                         notificationFeatureBridge = notificationFeatureBridge,
@@ -157,6 +162,7 @@ fun MobilingAppShell(
                 onBack = { currentScreen = AccessScreen.Welcome },
                 onCreateAccess = { currentScreen = AccessScreen.Register },
                 onRecoverAccess = { currentScreen = AccessScreen.RecoveryRequest },
+                onPasskeySignIn = { accessAuthFeatureBridge?.signInWithPasskey() },
                 onStartAccess = { request -> accessAuthFeatureBridge?.start(request) },
                 onAccessSession = { payload -> applyAccessSession(payload) },
             )
@@ -171,11 +177,17 @@ fun MobilingAppShell(
             AccessScreen.VerificationRequired -> VerificationRequiredScreen(
                 onBack = { currentScreen = AccessScreen.SignIn },
                 onUseDifferentAccess = { clearAccessSession() },
+                onConfirmVerification = { request -> accessAuthFeatureBridge?.confirmVerification(request) },
+                onResendVerification = { accessAuthFeatureBridge?.resendVerification() },
+                onAccessSession = { payload -> applyAccessSession(payload) },
             )
 
             AccessScreen.SecondFactorRequired -> SecondFactorRequiredScreen(
                 onBack = { currentScreen = AccessScreen.SignIn },
                 onUseDifferentAccess = { clearAccessSession() },
+                onChallengeSecondFactor = { accessAuthFeatureBridge?.challengeSecondFactor() },
+                onVerifySecondFactor = { request -> accessAuthFeatureBridge?.verifySecondFactor(request) },
+                onAccessSession = { payload -> applyAccessSession(payload) },
             )
 
             AccessScreen.RecoveryRequest -> RecoveryRequestScreen(
