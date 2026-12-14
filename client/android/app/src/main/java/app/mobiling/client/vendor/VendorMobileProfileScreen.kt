@@ -188,7 +188,7 @@ fun VendorMobileProfileScreen(
                 val currentProfile = profile ?: return@LazyColumn
 
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(MobileDesignSystem.spacing.sm)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(app.mobiling.client.design.MobileDesignSystem.spacing.sm)) {
                         Text("Edit profile", fontWeight = FontWeight.SemiBold)
                         OutlinedTextField(value = displayName, onValueChange = { displayName = it }, label = { Text("Display name") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(value = brandName, onValueChange = { brandName = it }, label = { Text("Brand name") }, modifier = Modifier.fillMaxWidth())

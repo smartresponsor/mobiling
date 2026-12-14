@@ -210,6 +210,7 @@ fun DashboardMobileShell(
     ) { padding ->
         DashboardContent(
             selectedRoute = selectedRoute,
+            catalogEnabled = catalogEnabled,
             selectedProductKind = selectedProductKind,
             availableRetailKinds = availableRetailKinds,
             shell = shell,
@@ -316,6 +317,7 @@ fun DashboardMobileShell(
 
 @Composable
 private fun DashboardContent(
+    catalogEnabled: Boolean,
     selectedRoute: String,
     selectedProductKind: String,
     availableRetailKinds: List<RetailKind>,
