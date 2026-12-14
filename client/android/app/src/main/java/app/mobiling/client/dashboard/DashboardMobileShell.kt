@@ -45,6 +45,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import app.mobiling.client.page.PageFeatureBridge
+import app.mobiling.client.page.PageMobileScreen
+import app.mobiling.client.vendor.VendorMobileRuntimeScreen
+import app.mobiling.client.data.vendor.runtime.VendorRuntimeGateway
+import app.mobiling.client.cart.CartCheckoutResultScreen
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -122,6 +129,9 @@ fun DashboardMobileShell(
     attachmentFeatureBridge: AttachmentFeatureBridge? = null,
     vendorId: String? = null,
     userUuid: String? = null,
+    pageFeatureBridge: PageFeatureBridge? = null,
+    vendorRuntimeGateway: VendorRuntimeGateway? = null,
+    onCreatePasskey: (suspend () -> Unit)? = null,
     vendorProfileGateway: VendorProfileGateway? = null,
     vendorSummaryGateway: VendorSummaryGateway? = null,
     vendorStatementGateway: VendorStatementGateway? = null,
@@ -215,6 +225,8 @@ fun DashboardMobileShell(
             attachmentFeatureBridge = attachmentFeatureBridge,
             vendorId = vendorId,
             userUuid = userUuid,
+            pageFeatureBridge = pageFeatureBridge,
+            vendorRuntimeGateway = vendorRuntimeGateway,
             vendorProfileGateway = vendorProfileGateway,
             vendorSummaryGateway = vendorSummaryGateway,
             vendorStatementGateway = vendorStatementGateway,
@@ -251,8 +263,19 @@ fun DashboardMobileShell(
         }
     }
 
+    val passkeyScope = rememberCoroutineScope()
+    var passkeyMessage by remember { mutableStateOf<String?>(null) }
     if (accountOpen) {
         ModalBottomSheet(onDismissRequest = { accountOpen = false }) {
+            if (onCreatePasskey != null) {
+                androidx.compose.material3.TextButton(onClick = {
+                    passkeyScope.launch {
+                        passkeyMessage = try { onCreatePasskey(); "Passkey registered." }
+                        catch (_: Exception) { "Passkey registration was not completed." }
+                    }
+                }) { Text("Create passkey") }
+                passkeyMessage?.let { Text(it) }
+            }
             ShellSection(
                 title = "Account",
                 items = shell.accountQuick,
@@ -309,6 +332,8 @@ private fun DashboardContent(
     attachmentFeatureBridge: AttachmentFeatureBridge?,
     vendorId: String?,
     userUuid: String?,
+    pageFeatureBridge: PageFeatureBridge?,
+    vendorRuntimeGateway: VendorRuntimeGateway?,
     vendorProfileGateway: VendorProfileGateway?,
     vendorSummaryGateway: VendorSummaryGateway?,
     vendorStatementGateway: VendorStatementGateway?,
@@ -325,7 +350,31 @@ private fun DashboardContent(
         return
     }
 
+    if (selectedRoute == "page" || selectedRoute.startsWith("page/")) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            PageMobileScreen(pageFeatureBridge, selectedRoute.split('/').getOrNull(1))
+        }
+        return
+    }
+    if (selectedRoute.startsWith("cart/checkout/result/")) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            CartCheckoutResultScreen(selectedRoute.substringAfterLast('/')) { onRouteSelected("cart") }
+        }
+        return
+    }
+    if (selectedRoute.startsWith("catalog/") && catalogEnabled) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            CatalogMobileScreen(catalogFeatureBridge, selectedRoute.substringAfter("catalog/node/", "").ifBlank { null })
+        }
+        return
+    }
     when (selectedRoute) {
+        "vendor/runtime" -> {
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                VendorMobileRuntimeScreen(vendorId, vendorRuntimeGateway)
+            }
+            return
+        }
         "money" -> {
             Box(Modifier.fillMaxSize().padding(padding)) {
                 MoneyMobileScreen(onRouteSelected = onRouteSelected)
@@ -362,9 +411,9 @@ private fun DashboardContent(
             }
             return
         }
-        "cart" -> {
+        "cart", "cart/checkout" -> {
             Box(Modifier.fillMaxSize().padding(padding)) {
-                CartMobileScreen(cartFeatureBridge = cartFeatureBridge)
+                CartMobileScreen(cartFeatureBridge) { onRouteSelected("cart/checkout/result/$it") }
             }
             return
         }

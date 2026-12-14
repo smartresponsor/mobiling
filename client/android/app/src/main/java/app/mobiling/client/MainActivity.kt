@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(Unit) {
                 graph = withContext(Dispatchers.Default) {
-                    MobileApplicationGraph.current(applicationContext, localText)
+                    MobileApplicationGraph.current(this@MainActivity, localText)
                 }
             }
 
@@ -77,6 +77,8 @@ class MainActivity : ComponentActivity() {
                         if (resolvedGraph != null) {
                             MobilingAppShell(
                                 accessAuthFeatureBridge = resolvedGraph.accessAuthFeatureBridge,
+                                pageFeatureBridge = resolvedGraph.pageFeatureBridge,
+                                vendorRuntimeGateway = resolvedGraph.vendorRuntimeGateway,
                                 cartFeatureBridge = resolvedGraph.cartFeatureBridge,
                                 attachmentFeatureBridge = resolvedGraph.attachmentFeatureBridge,
                                 catalogFeatureBridge = resolvedGraph.catalogFeatureBridge,

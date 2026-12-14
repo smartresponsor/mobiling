@@ -1,5 +1,8 @@
 package app.mobiling.client.vendor
 
+import androidx.compose.material3.OutlinedTextField
+import app.mobiling.client.contract.vendor.profile.VendorMobileProfileUpdateRequest
+import app.mobiling.client.usecase.vendor.profile.VendorUpdateProfileUseCase
 import android.app.Activity
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -72,6 +75,12 @@ fun VendorMobileProfileScreen(
     var mediaItems by remember { mutableStateOf<List<AttachmentItemPayload>>(emptyList()) }
     var mediaError by remember { mutableStateOf<String?>(null) }
     var mediaLoading by remember { mutableStateOf(false) }
+    var saveMessage by remember(vendorId) { mutableStateOf<String?>(null) }
+    var displayName by remember(vendorId) { mutableStateOf("") }
+    var brandName by remember(vendorId) { mutableStateOf("") }
+    var about by remember(vendorId) { mutableStateOf("") }
+    var website by remember(vendorId) { mutableStateOf("") }
+    var saving by remember(vendorId) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val cropLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -153,6 +162,10 @@ fun VendorMobileProfileScreen(
             profile = VendorMobileProfileScreenContract.from(
                 VendorLoadProfileUseCase(vendorProfileGateway).invoke(vendorId),
             )
+            displayName = profile?.title.orEmpty()
+            brandName = profile?.brandName.orEmpty()
+            about = profile?.about.orEmpty()
+            website = profile?.website.orEmpty()
         } catch (exception: Exception) {
             errorMessage = "Vendor ${vendorId ?: "unknown"}: ${exception.message?.takeIf(String::isNotBlank) ?: "Vendor profile is temporarily unavailable."}"
         }
@@ -174,6 +187,46 @@ fun VendorMobileProfileScreen(
             else -> {
                 val currentProfile = profile ?: return@LazyColumn
 
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(MobileDesignSystem.spacing.sm)) {
+                        Text("Edit profile", fontWeight = FontWeight.SemiBold)
+                        OutlinedTextField(value = displayName, onValueChange = { displayName = it }, label = { Text("Display name") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = brandName, onValueChange = { brandName = it }, label = { Text("Brand name") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = about, onValueChange = { about = it }, label = { Text("About") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = website, onValueChange = { website = it }, label = { Text("Website") }, modifier = Modifier.fillMaxWidth())
+                        Button(
+                            enabled = !saving,
+                            onClick = {
+                                val activeVendorId = vendorId ?: return@Button
+                                val gateway = vendorProfileGateway ?: return@Button
+                                saving = true
+                                saveMessage = null
+                                scope.launch {
+                                    try {
+                                        val updated = VendorUpdateProfileUseCase(gateway).invoke(
+                                            activeVendorId,
+                                            VendorMobileProfileUpdateRequest(
+                                                displayName = displayName,
+                                                brandName = brandName,
+                                                about = about,
+                                                website = website,
+                                                avatarUrl = currentProfile.avatarUrl,
+                                                coverUrl = currentProfile.coverUrl,
+                                            ),
+                                        )
+                                        profile = VendorMobileProfileScreenContract.from(updated)
+                                        saveMessage = "Vendor profile saved."
+                                    } catch (exception: Exception) {
+                                        saveMessage = exception.message ?: "Vendor profile could not be saved."
+                                    } finally {
+                                        saving = false
+                                    }
+                                }
+                            },
+                        ) { Text(if (saving) "Saving..." else "Save profile") }
+                        saveMessage?.let { Text(it) }
+                    }
+                }
                 item {
                     VendorProfileMediaHeader(
                         profile = currentProfile,

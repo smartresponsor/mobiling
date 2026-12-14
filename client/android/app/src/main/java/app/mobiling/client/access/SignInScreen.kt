@@ -35,6 +35,7 @@ fun SignInScreen(
     onBack: () -> Unit,
     onCreateAccess: () -> Unit,
     onRecoverAccess: () -> Unit,
+    onPasskeySignIn: suspend () -> AccessAuthSessionPayload? = { null },
     onStartAccess: suspend (AccessStartAuthRequest) -> AccessAuthSessionPayload? = { null },
     onAccessSession: (AccessAuthSessionPayload) -> Unit = {},
 ) {
@@ -154,5 +155,16 @@ fun SignInScreen(
                 }
             },
         )
+        androidx.compose.material3.TextButton(enabled = !isSubmitting, onClick = {
+            coroutineScope.launch {
+                isSubmitting = true
+                try {
+                    val payload = onPasskeySignIn()
+                    if (payload == null) status = AccessUnavailableMessage else onAccessSession(payload)
+                } catch (error: Exception) {
+                    status = "Passkey sign-in was not completed."
+                } finally { isSubmitting = false }
+            }
+        }) { Text("Sign in with a passkey") }
     }
 }

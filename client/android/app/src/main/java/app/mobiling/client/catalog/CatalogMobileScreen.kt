@@ -33,13 +33,13 @@ import app.mobiling.client.contract.catalog.browse.CatalogNodeSummary
 import coil.compose.AsyncImage
 
 @Composable
-fun CatalogMobileScreen(catalogFeatureBridge: CatalogFeatureBridge?) {
+fun CatalogMobileScreen(catalogFeatureBridge: CatalogFeatureBridge?, initialNodeId: String? = null) {
     var nodes by remember { mutableStateOf<List<CatalogNodeSummary>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var reloadKey by remember { mutableStateOf(0) }
     val navigationStack = remember { mutableStateListOf<CatalogNodeSummary>() }
-    val parentNodeId = navigationStack.lastOrNull()?.nodeId
+    val parentNodeId = navigationStack.lastOrNull()?.nodeId ?: initialNodeId
 
     LaunchedEffect(catalogFeatureBridge, parentNodeId, reloadKey) {
         loading = true

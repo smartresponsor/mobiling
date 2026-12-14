@@ -1,6 +1,11 @@
 ﻿package app.mobiling.client
 
 import android.content.Context
+import app.mobiling.client.data.auth.session.*
+import app.mobiling.client.auth.AndroidPasskeyCoordinator
+import app.mobiling.client.data.page.HttpPageGateway
+import app.mobiling.client.page.PageFeatureBridge
+import app.mobiling.client.data.vendor.runtime.VendorHttpRuntimeGateway
 import app.mobiling.client.attachment.AttachmentFeatureBridge
 import app.mobiling.client.auth.AccessAuthFeatureBridge
 import app.mobiling.client.cart.AndroidCartTokenStore
@@ -38,6 +43,7 @@ import okhttp3.OkHttpClient
 class MobileApplicationGraph private constructor(
     val composition: MobileApplicationComposition,
     private val cartTokenStore: CartTokenStore,
+    context: Context? = null,
 ) {
     private val baseUrl = composition.mobileEdgeBaseUrl
     private val sessionCookies = mutableListOf<Cookie>()
@@ -79,7 +85,16 @@ class MobileApplicationGraph private constructor(
         httpClient,
     )
 
-    val accessAuthFeatureBridge = AccessAuthFeatureBridge(AccessHttpAuthSessionGateway(baseUrl, httpClient))
+    private val accessStore = context?.let { AccessSecureTokenStore(it.applicationContext) } ?: object : AccessTokenStore {
+        private var state = AccessStoredTokenState(null, null, null, null, null)
+        override fun read() = state
+        override fun write(state: AccessStoredTokenState) { this.state = state }
+        override fun clear() { state = AccessStoredTokenState(null, null, null, null, null) }
+    }
+    private val accessGateway = AccessHttpAuthSessionGateway(baseUrl, accessStore, httpClient)
+    val accessAuthFeatureBridge = AccessAuthFeatureBridge(accessGateway, context?.let { AndroidPasskeyCoordinator(it, accessGateway) })
+    val pageFeatureBridge = PageFeatureBridge(HttpPageGateway(baseUrl, httpClient))
+    val vendorRuntimeGateway = VendorHttpRuntimeGateway(baseUrl, httpClient)
     val cartFeatureBridge = CartFeatureBridge(cartGateway, cartGateway, cartGateway)
     val attachmentFeatureBridge = AttachmentFeatureBridge(attachmentGateway, attachmentGateway)
     val catalogFeatureBridge = CatalogFeatureBridge(catalogGateway, catalogGateway)
@@ -104,12 +119,12 @@ class MobileApplicationGraph private constructor(
             MobileApplicationGraph(composition, InMemoryCartTokenStore())
 
         fun current(context: Context, composition: MobileApplicationComposition = MobileApplicationComposer.current()) =
-            MobileApplicationGraph(composition, AndroidCartTokenStore(context.applicationContext))
+            MobileApplicationGraph(composition, AndroidCartTokenStore(context.applicationContext), context)
 
         fun current(localText: Map<String, String>): MobileApplicationGraph =
             MobileApplicationGraph(MobileApplicationComposer.current(localText), InMemoryCartTokenStore())
 
         fun current(context: Context, localText: Map<String, String>): MobileApplicationGraph =
-            MobileApplicationGraph(MobileApplicationComposer.current(localText), AndroidCartTokenStore(context.applicationContext))
+            MobileApplicationGraph(MobileApplicationComposer.current(localText), AndroidCartTokenStore(context.applicationContext), context)
     }
 }

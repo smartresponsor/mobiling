@@ -14,9 +14,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.time.Instant
+import java.time.OffsetDateTime
 
 class AccessHttpAuthSessionGateway(
     private val baseUrl: String,
+    private val tokenStore: AccessTokenStore,
     private val client: OkHttpClient = OkHttpClient(),
 ) : AccessAuthSessionGateway {
     private val jsonMediaType = "application/json".toMediaType()
@@ -38,42 +41,90 @@ class AccessHttpAuthSessionGateway(
             .put("password", request.password),
     )
 
-    override suspend fun restoreAuth(): AccessAuthSessionPayload = sendSessionRequest(
-        method = "GET",
-        path = "/access/session",
-        body = null,
-    )
+    override suspend fun restoreAuth(): AccessAuthSessionPayload {
+        val stored = tokenStore.read()
+        val pendingPayload = pendingPayload(stored)
+        if (pendingPayload != null) {
+            return pendingPayload
+        }
 
-    override suspend fun logoutAuth() {
-        sendSessionRequest(
-            method = "POST",
-            path = "/access/logout",
+        if (shouldRefresh(stored)) {
+            val refreshToken = stored.refreshToken
+            if (!refreshToken.isNullOrBlank()) {
+                refresh(refreshToken)
+            }
+        }
+
+        return sendSessionRequest(
+            method = "GET",
+            path = "/access/session",
             body = null,
         )
+    }
+
+    override suspend fun logoutAuth() {
+        try {
+            sendSessionRequest(
+                method = "POST",
+                path = "/access/logout",
+                body = null,
+            )
+        } finally {
+            tokenStore.clear()
+        }
     }
 
     override suspend fun resendVerification(): AccessAuthSessionPayload = sendSessionRequest(
         method = "POST",
         path = "/access/verification/resend",
-        body = null,
+        body = JSONObject().put("pendingToken", requiredPendingToken()),
     )
 
     override suspend fun confirmVerification(request: AccessConfirmVerificationRequest): AccessAuthSessionPayload = sendSessionRequest(
         method = "POST",
         path = "/access/verification/confirm",
-        body = JSONObject().put("code", request.code),
+        body = JSONObject()
+            .put("code", request.code)
+            .put("pendingToken", requiredPendingToken()),
     )
 
     override suspend fun challengeSecondFactor(): AccessAuthSessionPayload = sendSessionRequest(
         method = "POST",
         path = "/access/second-factor/challenge",
-        body = null,
+        body = JSONObject().put("pendingToken", requiredPendingToken()),
     )
 
     override suspend fun verifySecondFactor(request: AccessVerifySecondFactorRequest): AccessAuthSessionPayload = sendSessionRequest(
         method = "POST",
         path = "/access/second-factor/verify",
-        body = JSONObject().put("code", request.code),
+        body = JSONObject()
+            .put("code", request.code)
+            .put("pendingToken", requiredPendingToken()),
+    )
+
+    override suspend fun requestPasskeyRegistrationOptions(): String = sendJsonRequest(
+        path = "/access/passkeys/registration/options",
+        body = null,
+    )
+
+    override suspend fun completePasskeyRegistration(name: String, credentialJson: String) {
+        sendJsonRequest(
+            path = "/access/passkeys/registration/complete",
+            body = JSONObject()
+                .put("name", name)
+                .put("credential", JSONObject(credentialJson)),
+        )
+    }
+
+    override suspend fun requestPasskeyAuthenticationOptions(): String = sendJsonRequest(
+        path = "/access/passkeys/authentication/options",
+        body = null,
+    )
+
+    override suspend fun completePasskeyAuthentication(credentialJson: String): AccessAuthSessionPayload = sendSessionRequest(
+        method = "POST",
+        path = "/access/passkeys/authentication/complete",
+        body = JSONObject().put("credential", JSONObject(credentialJson)),
     )
 
     override suspend fun requestRecovery(request: AccessRequestRecoveryRequest): AccessAuthSessionPayload = sendSessionRequest(
@@ -91,10 +142,48 @@ class AccessHttpAuthSessionGateway(
             .put("password", request.password),
     )
 
-    private suspend fun sendSessionRequest(method: String, path: String, body: JSONObject?): AccessAuthSessionPayload = withContext(Dispatchers.IO) {
+    private suspend fun sendJsonRequest(path: String, body: JSONObject?): String = withContext(Dispatchers.IO) {
+        val stored = tokenStore.read()
         val requestBuilder = Request.Builder()
             .url(normalizedBaseUrl() + path)
             .header("Accept", "application/json")
+            .header("X-Device-Name", "Android")
+
+        stored.accessToken?.takeIf { it.isNotBlank() }?.let {
+            requestBuilder.header("Authorization", "Bearer $it")
+        }
+
+        if (body == null) {
+            requestBuilder.post(ByteArray(0).toRequestBody(null))
+        } else {
+            requestBuilder.post(body.toString().toRequestBody(jsonMediaType))
+        }
+
+        client.newCall(requestBuilder.build()).execute().use { response ->
+            val responseBody = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                throw IllegalStateException(errorMessage(responseBody, response.code))
+            }
+
+            return@withContext responseBody
+        }
+    }
+
+    private suspend fun sendSessionRequest(
+        method: String,
+        path: String,
+        body: JSONObject?,
+        allowRefresh: Boolean = true,
+    ): AccessAuthSessionPayload = withContext(Dispatchers.IO) {
+        val stored = tokenStore.read()
+        val requestBuilder = Request.Builder()
+            .url(normalizedBaseUrl() + path)
+            .header("Accept", "application/json")
+            .header("X-Device-Name", "Android")
+
+        stored.accessToken?.takeIf { it.isNotBlank() }?.let {
+            requestBuilder.header("Authorization", "Bearer $it")
+        }
 
         if (body == null) {
             when (method) {
@@ -108,12 +197,29 @@ class AccessHttpAuthSessionGateway(
 
         client.newCall(requestBuilder.build()).execute().use { response ->
             val responseBody = response.body?.string().orEmpty()
+            if (response.code == 401 && allowRefresh && path != "/access/refresh") {
+                val refreshToken = stored.refreshToken
+                if (!refreshToken.isNullOrBlank()) {
+                    refresh(refreshToken)
+                    return@withContext sendSessionRequest(method, path, body, allowRefresh = false)
+                }
+            }
             if (!response.isSuccessful) {
+                if (response.code == 401) tokenStore.clear()
                 throw IllegalStateException(errorMessage(responseBody, response.code))
             }
 
-            return@withContext payloadFrom(responseBody)
+            return@withContext payloadFrom(responseBody).also(::persist)
         }
+    }
+
+    private suspend fun refresh(refreshToken: String) {
+        sendSessionRequest(
+            method = "POST",
+            path = "/access/refresh",
+            body = JSONObject().put("refreshToken", refreshToken),
+            allowRefresh = false,
+        )
     }
 
     private fun payloadFrom(responseBody: String): AccessAuthSessionPayload {
@@ -123,6 +229,10 @@ class AccessHttpAuthSessionGateway(
                 sessionId = null,
                 vendorId = null,
                 userUuid = null,
+                accessToken = null,
+                refreshToken = null,
+                expiresAt = null,
+                pendingToken = null,
                 authenticated = false,
                 requiresVerification = false,
                 requiresSecondFactor = false,
@@ -140,11 +250,61 @@ class AccessHttpAuthSessionGateway(
             sessionId = null,
             vendorId = vendorId,
             userUuid = userUuid,
+            accessToken = json.optString("accessToken").trim().takeIf { it.isNotEmpty() && it != "null" },
+            refreshToken = json.optString("refreshToken").trim().takeIf { it.isNotEmpty() && it != "null" },
+            expiresAt = json.optString("expiresAt").trim().takeIf { it.isNotEmpty() && it != "null" },
+            pendingToken = json.optString("pendingToken").trim().takeIf { it.isNotEmpty() && it != "null" },
             authenticated = authenticated,
             requiresVerification = json.optBoolean("requiresVerification", false),
             requiresSecondFactor = json.optBoolean("requiresSecondFactor", false),
         )
     }
+
+    private fun persist(payload: AccessAuthSessionPayload) {
+        val previous = tokenStore.read()
+        tokenStore.write(
+            AccessStoredTokenState(
+                status = payload.status,
+                accessToken = payload.accessToken ?: previous.accessToken,
+                refreshToken = payload.refreshToken ?: previous.refreshToken,
+                expiresAt = payload.expiresAt ?: previous.expiresAt,
+                pendingToken = payload.pendingToken,
+            ),
+        )
+    }
+
+    private fun pendingPayload(stored: AccessStoredTokenState): AccessAuthSessionPayload? {
+        val pendingToken = stored.pendingToken?.takeIf { it.isNotBlank() } ?: return null
+        val status = stored.status ?: return null
+        if (status != "verification_pending" && status != "second_factor_pending") return null
+        val expiresAt = stored.expiresAt ?: return null
+        val expiry = runCatching { OffsetDateTime.parse(expiresAt).toInstant() }.getOrNull() ?: return null
+        if (expiry <= Instant.now()) return null
+
+        return AccessAuthSessionPayload(
+            status = status,
+            sessionId = null,
+            vendorId = null,
+            accessToken = null,
+            refreshToken = stored.refreshToken,
+            expiresAt = stored.expiresAt,
+            pendingToken = pendingToken,
+            authenticated = false,
+            requiresVerification = status == "verification_pending",
+            requiresSecondFactor = status == "second_factor_pending",
+        )
+    }
+
+    private fun shouldRefresh(stored: AccessStoredTokenState): Boolean {
+        if (stored.refreshToken.isNullOrBlank()) return false
+        val expiresAt = stored.expiresAt ?: return stored.accessToken.isNullOrBlank()
+        val expiry = runCatching { OffsetDateTime.parse(expiresAt).toInstant() }.getOrNull() ?: return true
+        return expiry <= Instant.now().plusSeconds(60)
+    }
+
+    private fun requiredPendingToken(): String = tokenStore.read().pendingToken
+        ?.takeIf { it.isNotBlank() }
+        ?: throw IllegalStateException("Mobile access continuation token is unavailable.")
 
     private fun errorMessage(responseBody: String, statusCode: Int): String {
         if (responseBody.isBlank()) {

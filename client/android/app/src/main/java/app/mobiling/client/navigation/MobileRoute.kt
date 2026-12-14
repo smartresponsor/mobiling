@@ -30,6 +30,7 @@ sealed class MobileRoute(open val routePath: String) {
         object Overview : Vendor("vendor")
         object Profile : Vendor("vendor/page")
         object Summary : Vendor("vendor/summary")
+        object Runtime : Vendor("vendor/runtime")
         object Statement : Vendor("vendor/statement")
         object Payout : Vendor("vendor/payout")
         object Transaction : Vendor("vendor/transaction")
@@ -41,6 +42,12 @@ sealed class MobileRoute(open val routePath: String) {
         object Browse : Catalog("catalog/browse")
         data class Node(val catalogNodeId: String) : Catalog("catalog/node/$catalogNodeId")
         data class Search(val searchText: String?) : Catalog("catalog/search")
+    }
+
+    sealed class Page(routePath: String) : MobileRoute(routePath) {
+        object Root : Page("page")
+        data class View(val slug: String) : Page("page/$slug")
+        data class Revision(val slug: String, val revisionNumber: String) : Page("page/$slug/revision/$revisionNumber")
     }
 
     sealed class Message(routePath: String) : MobileRoute(routePath) {
